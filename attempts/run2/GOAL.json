@@ -1,0 +1,14 @@
+{
+  "objective": "Improve validation accuracy in at most two candidate attempts.",
+  "status": "complete",
+  "budget": -1,
+  "round": 1,
+  "tokens_used": 32226,
+  "persistent": true,
+  "started_at": "2026-12-18T17:40:55.400Z",
+  "deadline": "2026-12-18T18:40:55.400Z",
+  "updates": [],
+  "awaiting": [],
+  "consumed": [],
+  "ended": true
+}

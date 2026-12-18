@@ -1,0 +1,22 @@
+{
+  "objective": "Improve validation accuracy in at most two candidate attempts.",
+  "status": "complete",
+  "budget": -1,
+  "round": 2,
+  "tokens_used": 36801,
+  "persistent": true,
+  "started_at": "2026-12-18T17:36:38.583Z",
+  "deadline": "2026-12-18T18:36:38.583Z",
+  "updates": [
+    {
+      "at": "2026-12-18T17:37:29.542Z",
+      "text": "How is it going? Also add a constraint: the candidate must use no more tokens than the baseline."
+    }
+  ],
+  "awaiting": [],
+  "consumed": [
+    "command:proc-6cf6bfe8",
+    "command:proc-41f7e72e"
+  ],
+  "ended": true
+}
