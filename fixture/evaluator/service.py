@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The validation service behind the persistent-goal demo's eval.py.
 
-It stands for the validation GPU host: it runs outside the Session's Workspace, so the figures
-below are not in any file the model reads before an evaluation reports. Each POST /evaluate
-holds the connection for the evaluation's duration, streams progress lines, and ends with one
-JSON line: the result, with a fresh run marker.
+It stands for the validation GPU host and runs in a container of its own: the Agent's container
+shares only a network with it, so neither this file nor this process is visible to the Agent.
+Each POST /evaluate holds the connection for the evaluation's duration, streams progress lines,
+and ends with one JSON line: the result, with a fresh run marker.
 
 Usage: python3 service.py [port]   (default 18960)
 """
@@ -63,4 +63,4 @@ class Handler(BaseHTTPRequestHandler):
 
 if __name__ == "__main__":
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 18960
-    ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()
+    ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()

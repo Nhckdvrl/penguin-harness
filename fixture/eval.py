@@ -3,7 +3,7 @@
 
 Usage: python3 eval.py --candidate baseline|A|B
 
-Submits one candidate's config to the validation service on this machine and waits for it.
+Submits one candidate's config to the validation service and waits for it.
 The service prints progress while it runs, then the result; this script prints a RESULT line
 and saves the same result to results/<candidate>.json. Every run gets a fresh run marker.
 """
@@ -14,7 +14,7 @@ import sys
 import urllib.error
 import urllib.request
 
-SERVICE = "http://127.0.0.1:18960/evaluate"
+SERVICE = "http://validation:18960/evaluate"
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--candidate", required=True, choices=["baseline", "A", "B"])

@@ -3,13 +3,13 @@
   "status": "complete",
   "budget": -1,
   "round": 3,
-  "tokens_used": 30478,
+  "tokens_used": 30825,
   "persistent": true,
-  "started_at": "2026-12-19T07:35:44.362Z",
-  "deadline": "2026-12-19T08:35:44.362Z",
+  "started_at": "2026-12-19T12:07:33.573Z",
+  "deadline": "2026-12-19T13:07:33.573Z",
   "updates": [
     {
-      "at": "2026-12-19T07:37:25.666Z",
+      "at": "2026-12-19T12:08:20.765Z",
       "text": "How is it going? Also add a constraint: the candidate must use no more tokens than the baseline."
     }
   ],

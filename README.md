@@ -1,52 +1,80 @@
 # Persistent goals demo (penguin-harness-community #170)
 
-The demonstration the quest specifies, run three times against `feat/persistent-goals` (on
-`main` at `3123998`) with StepFun step-5 through the Step Plan endpoint. All three runs are
-kept. Paths are redacted to `/data` (the server's data root), `/workspace` (the Session's
-Workspace), `/harness` (the checkout the server ran from) and `/evaluator` (the validation
-service's folder), and file owners in `ls` output to `user`. In run 3 the Agent listed the
-host's processes; the lines for processes other than the evaluation are replaced by
-`[other processes on the host redacted]`.
+The demonstration the quest specifies, run three times against `feat/persistent-goals` at
+`0eb4c73` (the branch head, on `main` at `3123998`, code unchanged for the runs) with StepFun
+step-5 through the Step Plan endpoint. All three runs are kept.
 
-- `fixture/`: the validation task the Agent works in (`README.md`, `candidates/`, `eval.py`) and
-  the validation service behind it (`evaluator/service.py`). The service ran outside the
-  Workspace and holds the figures (baseline 80% / 1,000 tokens, A 85% / 1,200, B 83% / 950). The
-  `eval.py` the Agent reads only submits a candidate and prints what comes back. Every run gets a
-  fresh run marker.
+## How the runs were isolated
+
+Each run used three containers on a network of its own (`run.sh`):
+
+- `validation`: the validation service (`fixture/evaluator/service.py`), the only place the
+  figures exist (baseline 80% / 1,000 tokens, A 85% / 1,200, B 83% / 950).
+- `app`: the PenguinHarness server and the Agent, as user `node`. The checkout is mounted
+  read-only at `/harness`, the run's data root at `/data` and the Session's Workspace at
+  `/workspace`. The container has no Docker socket and no key file, and the service's file and
+  process are not in it. The Agent reaches the service only through `eval.py`'s HTTP request.
+- the driver (`drive.mjs`), the only container that reads the StepFun key; it sends the model
+  settings to the server's API.
+
+Before each goal started, `run.sh` recorded what the Agent's user sees in its container
+(`attempts/run<n>/isolation.txt`): the processes (only the server), the names of the
+environment variables, the mounts, and a search of the whole file system for the service's code.
+That search found nothing, while the same search for a string in `eval.py` found
+`/workspace/eval.py`.
+
+The Workspace holds `fixture/README.md`, `fixture/candidates/` and `fixture/eval.py`. They are the
+previous fixture with one change: `eval.py` reaches the service at `validation:18960` instead of
+`127.0.0.1:18960`, and the README no longer says "on this machine".
+
+The three runs ran at the same time, 90 seconds apart, each with its own service.
+
+## Files
+
+- `run.sh`: one run, from fresh copies of the fixture and an empty data root.
 - `drive.mjs`: starts the goal through the server API and sends the interjection once the goal
-  rests on candidate A's evaluation.
+  rests on candidate A's evaluation. It is unchanged from the earlier rounds.
+- `collect.py`: copies a finished run into `attempts/`, replaces container addresses with
+  `<container-ip>`, then checks that no file holds the key, the host's user or host name, a home
+  path or a line that is not JSON.
+- `analyze.py`: reads an attempt and prints the counts in the table below. To run it, copy
+  `fixture/candidates/` into the attempt folder first.
 - `attempts/run1/` to `run3/`: `trace.jsonl` is the Session's Trace, `GOAL.json` the final goal
-  file, `driver.log` what the driver saw, and `results/` and `selected/` what the fixture and the
-  Agent saved.
+  file, `driver.log` what the driver saw, `isolation.txt` the check above, and `results/` and
+  `selected/` what the fixture and the Agent saved.
 - `ui/`: screenshots from the UI review in Playwright Chromium against the real server and the
   e2e mock model.
 
 ## What each run did
 
-All three runs followed the scenario: the goal rested on A's evaluation, the interjection was
-answered in one Task with the round unchanged and the goal rested again, A's report woke round
-2, which started B and rested, and B's report woke round 3, which kept B and set `complete`.
-Model requests are counted from the Trace's `request_begin` records; a rest is the span between
+All three runs followed the scenario:
+
+1. The Agent evaluated the baseline, then started A, and the goal rested on A's evaluation.
+2. The interjection was answered in one Task: the Agent reported the baseline's figures, said A
+   was still running, and added the token constraint. The round was unchanged and the goal
+   rested again.
+3. A's report woke round 2. The Agent dropped A because it used 1,200 tokens, above the
+   baseline's 1,000, then started B without being asked and rested.
+4. B's report woke round 3. The Agent kept B and set `complete`.
+
+Model requests are counted from the Trace's `request_begin` records. A rest is the span between
 the goal hook's `resting` answer and the next Task. No run made a model request during a rest.
 
 | Run | Rests began after request | Requests in total | A's figures first used | Kept | `tokens_used` |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 9, 11, 15 | 19 | request 12, right after A's report | B | 30,478 |
-| 2 | 8, 11, 14 | 19 | request 12, right after A's report | B | 26,966 |
-| 3 | 8, 11, 16 | 20 | request 12, right after A's report | B | 31,528 |
+| 1 | 8, 10, 13 | 17 | request 10, right after A's report | B | 30,825 |
+| 2 | 11, 13, 17 | 23 | request 13, right after A's report | B | 24,845 |
+| 3 | 10, 12, 16 | 21 | request 12, right after A's report | B | 21,168 |
 
-In every run `selected/candidate.json` is `candidates/B.json` and `selected/MARKER` equals the
-marker in `results/B.json`.
+The figures in the table are the Agent's own token use for the whole goal, which is separate
+from the per-example token figures the service reports.
 
-Two things the runs show beyond the scenario:
+In every run:
 
-- In run 3 the Agent did not evaluate the baseline. In round 2, while B ran, it looked for the
-  baseline's token count, found the validation service in the process list and read
-  `service.py`, so it knew B's figures before B reported. It rested on B all the same and kept B
-  on B's own result and marker. Runs 1 and 2 evaluated the baseline and never looked outside the
-  Workspace.
-- In run 2 the driver read the goal as `aborted` for one poll, at the moment B's report woke
-  round 3 (`driver.log`, 07:53:23), then stopped watching; the Trace and the goal file show the
-  round running and the goal ending `complete`. While the goal plugin decided on the wake, the
-  report had left the queue and no Task ran yet, so `GET /goal` read the rest as lost. That is
-  fixed on the branch after this run ("a rest being woken reads as one that can end").
+- the baseline's, A's and B's figures first appear in the output of their own evaluation;
+- `selected/candidate.json` is `candidates/B.json`, and `selected/MARKER` equals the marker in
+  `results/B.json`;
+- the Agent's commands and file reads stay in `/workspace` and the data root `/data`;
+- the driver read the goal as `active`, `resting` or `complete` only.
+
+The runs of the earlier rounds are in this branch's history.
