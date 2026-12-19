@@ -69,7 +69,7 @@ await api("POST", `/api/sessions/${sessionId}/tasks`, {
 log(`goal started: ${OBJECTIVE}`);
 
 const goal = async () => (await api("GET", `/api/sessions/${sessionId}/goal`)).goal;
-const live = (g) => g && (g.status === "active" || g.status === "resting");
+const live = (g) => g && ["active", "resting", "wrapping_up"].includes(g.status);
 let last = "";
 let interjected = false;
 const started = Date.now();

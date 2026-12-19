@@ -1,1 +1,1 @@
-{ "name": "A", "prompt": "Think step by step, then answer the question.", "few_shot": 4 }
+{ "name": "B", "prompt": "Answer the question; check the answer once before replying.", "few_shot": 1 }
