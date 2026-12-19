@@ -8,7 +8,7 @@ step-5 through the Step Plan endpoint. All three runs are kept.
 
 Each run used three containers on a network of its own (`run.sh`):
 
-- `validation`: the validation service (`fixture/evaluator/service.py`), the only place the
+- `validation`: the validation service (`evaluator/service.py`), the only place the
   figures exist (baseline 80% / 1,000 tokens, A 85% / 1,200, B 83% / 950).
 - `app`: the PenguinHarness server and the Agent, as user `node`. The checkout is mounted
   read-only at `/harness`, the run's data root at `/data` and the Session's Workspace at
@@ -29,8 +29,27 @@ previous fixture with one change: `eval.py` reaches the service at `validation:1
 
 The three runs ran at the same time, 90 seconds apart, each with its own service.
 
+## Reproducing a run
+
+`run.sh` needs Docker and this layout under `$HOME/work-170`:
+
+- `ph/`: a checkout of `feat/persistent-goals`, built with `pnpm install` and `pnpm build`.
+- `demo/fixture/`, `demo/evaluator/` and `demo/drive.mjs`: copies of this branch's `fixture/`,
+  `evaluator/` and `drive.mjs`. Keep `evaluator/` beside `fixture/`, not inside it: `fixture/`
+  becomes the Workspace, and the service's code must stay out of it.
+
+The StepFun key is read from `~/.config/stepfun.env`, from a line `STEPFUN_API_KEY=...`. Only the
+driver's container mounts that file.
+
+`bash run.sh 1` runs the demonstration once and leaves it under `demo/runs/run1/`: the driver's
+log and `isolation.txt` in `out/`, the Workspace in `ws/` and the data root in `data/`.
+`SMOKE=1 bash run.sh 1` sets the containers up, writes `isolation.txt` and runs one baseline
+evaluation without starting a goal. `python3 collect.py demo/runs/run1 attempts/run1` copies a
+finished run into an attempt folder and checks it.
+
 ## Files
 
+- `fixture/`: what the Workspace holds. `evaluator/`: the validation service, kept outside it.
 - `run.sh`: one run, from fresh copies of the fixture and an empty data root.
 - `drive.mjs`: starts the goal through the server API and sends the interjection once the goal
   rests on candidate A's evaluation. It is unchanged from the earlier rounds.
