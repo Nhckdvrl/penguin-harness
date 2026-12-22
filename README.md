@@ -1,8 +1,9 @@
 # Persistent goals demo (penguin-harness-community #170)
 
 The demonstration the quest specifies, run three times against `feat/persistent-goals` at
-`0eb4c73` (the branch head, on `main` at `3123998`, code unchanged for the runs) with StepFun
-step-5 through the Step Plan endpoint. All three runs are kept.
+`0eb4c73` (the first version of the pull request, on `main` at `3123998`, code unchanged for the
+runs) with StepFun step-5 through the Step Plan endpoint. All three runs are kept. They have not
+been repeated on the later commits of the pull request.
 
 ## How the runs were isolated
 
@@ -62,7 +63,8 @@ finished run into an attempt folder and checks it.
   file, `driver.log` what the driver saw, `isolation.txt` the check above, and `results/` and
   `selected/` what the fixture and the Agent saved.
 - `ui/`: screenshots from the UI review in Playwright Chromium against the real server and the
-  e2e mock model.
+  e2e mock model. `ui/current/` shows the current version of the pull request, the other files its
+  first version.
 
 ## What each run did
 
