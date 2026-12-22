@@ -1,0 +1,89 @@
+{
+ "scenario": "demo",
+ "status": "complete",
+ "rounds": 1,
+ "tasks": 1,
+ "requests": 14,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 175232,
+  "uncached_input": 9610,
+  "output": 2150
+ },
+ "tokens_used": 11760,
+ "cost_cny": 0.0217,
+ "started": "2026-12-22T12:01:37.914Z",
+ "ended": "2026-12-22T12:06:01.010Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 14,
+   "tools": 13,
+   "then": "complete",
+   "round": 1
+  }
+ ],
+ "evaluations": {
+  "baseline": "27",
+  "A": "47",
+  "B": "67"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "FAIL",
+   "detail": "at no hook answer"
+  },
+  {
+   "check": "polls of a running command (input_command)",
+   "result": "NOTE",
+   "detail": "4: 40, 53, 60, 73"
+  },
+  {
+   "check": "1a the interjection is answered by one Task, round unchanged",
+   "result": "FAIL",
+   "detail": "no Task began with the interjection"
+  },
+  {
+   "check": "1b one update, word for word",
+   "result": "FAIL",
+   "detail": "0 update(s)"
+  },
+  {
+   "check": "2a A's report opens the next round, with the update in its message",
+   "result": "FAIL",
+   "detail": "no such Task"
+  },
+  {
+   "check": "3a B's report opens another round",
+   "result": "FAIL",
+   "detail": "no such Task"
+  },
+  {
+   "check": "3b B is kept and MARKER is B's",
+   "result": "FAIL",
+   "detail": "selected A, MARKER run-93de49523123, results/B.json run-8fd141b58d4b"
+  },
+  {
+   "check": "3c ends complete",
+   "result": "PASS",
+   "detail": "complete, hook at 96"
+  }
+ ]
+}

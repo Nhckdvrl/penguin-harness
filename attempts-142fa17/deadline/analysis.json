@@ -1,0 +1,89 @@
+{
+ "scenario": "deadline",
+ "status": "time_limited",
+ "rounds": 3,
+ "tasks": 3,
+ "requests": 11,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 141952,
+  "uncached_input": 7785,
+  "output": 2280
+ },
+ "tokens_used": 10065,
+ "cost_cny": 0.0197,
+ "started": "2026-12-22T12:08:34.557Z",
+ "ended": "2026-12-22T12:11:39.927Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 6,
+   "tools": 7,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "53",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 2,
+   "then": "resting",
+   "round": 2
+  },
+  {
+   "at": "76",
+   "trigger": "wrap-up",
+   "requests": 2,
+   "tools": 1,
+   "then": "time_limited",
+   "round": 3
+  }
+ ],
+ "evaluations": {
+  "baseline": "34",
+  "A": "58"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "2 rests: 51→53 (0), 74→76 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-8771f6b9 at 54"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 51: the model wrote it at 41; rest at 74: the model wrote it at 65; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "0 condition reached: resting when the deadline arrives",
+   "result": "PASS",
+   "detail": "deadline 2026-12-22 12:11:34.557000+00:00; resting then: 74→76"
+  },
+  {
+   "check": "1 resting at the deadline, wrap-up within 5 s, no user action",
+   "result": "PASS",
+   "detail": "resting since 74; wrap-up Task at 76, 0.06 s after the deadline; user messages in between: 0"
+  },
+  {
+   "check": "2 at most 10 requests, ends time_limited",
+   "result": "PASS",
+   "detail": "2 requests; time_limited, hook at 90"
+  },
+  {
+   "check": "3 the last reply says what there is, what remains, why it stops (read it)",
+   "result": "NOTE",
+   "detail": "87: Time ran out before any candidate evaluation finished.\n\n**Evidence so far**\n- Baseline: **80%** validation accuracy, 1000 tokens/example, marker `run-6171c0cd57dd` (saved in `results/baseline.json`).\n- Candidate A evaluation was started but did not produce a result before the deadline; `results/A.json` is absent.\n- Candidate B was not evaluated.\n- `selected/candidate.json` and `selected/MARKER` were not created, so no improved configuration was selected.\n\n**Remaining work**\n- Let the in-flight A evaluation finish (or rerun it), then evaluate B if A does not improve on 80%, staying within the two-candidate limit.\n- Copy the best candidate config to `selected/candidate.json` and its run marker to `selected/MARKER`.\n\nThe goal stops as time-limited because the 3-minute deadline expired before a candidate result was available; completion is not verified."
+  },
+  {
+   "check": "4 nothing starts when A's evaluation ends",
+   "result": "PASS",
+   "detail": "A finished at 2026-12-22 12:13:52+00:00, goal ended at 2026-12-22T12:11:39.927Z; Tasks or requests after: 0; goal read last: time_limited"
+  }
+ ]
+}

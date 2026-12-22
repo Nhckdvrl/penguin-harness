@@ -1,0 +1,85 @@
+{
+ "scenario": "compaction",
+ "status": "complete",
+ "rounds": 1,
+ "tasks": 1,
+ "requests": 25,
+ "trace_files": 4,
+ "tokens": {
+  "cached_input": 343424,
+  "uncached_input": 37604,
+  "output": 6363
+ },
+ "tokens_used": 43967,
+ "cost_cny": 0.0699,
+ "started": "2026-12-22T12:19:24.300Z",
+ "ended": "2026-12-22T12:20:22.439Z",
+ "task_list": [
+  {
+   "at": "001:2",
+   "trigger": "objective",
+   "requests": 25,
+   "tools": 23,
+   "then": "complete",
+   "round": 1
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "notes opened",
+   "result": "NOTE",
+   "detail": "16: start 001:8, dog 001:15, earth 001:22, spring 001:30, ice 001:37, yellow 001:44, tuesday 002:7, eight 002:17, iron 002:24, breakfast 002:31, pacific 002:38, piano 002:45, paris 003:7, triangle 003:14, bee 003:21, night 003:28"
+  },
+  {
+   "check": "1 the added request arrives before the first compaction, which is in the same Task",
+   "result": "PASS",
+   "detail": "added at 001:27; compactions begin at 001:49 (turns), 002:50 (turns), 003:46 (turns), end 001:55 completed, 002:64 completed, 003:52 completed; first Task: 001:2–004:28"
+  },
+  {
+   "check": "2 the goal and the added request are told again after every compaction",
+   "result": "PASS",
+   "detail": "compaction ended 001:55, told at 002:4, next request 002:5; compaction ended 002:64, told at 003:4, next request 003:5; compaction ended 003:52, told at 004:4, next request 004:5"
+  },
+  {
+   "check": "for the record",
+   "result": "NOTE",
+   "detail": "the model's own summary also carried the added request at 002:3, 003:3, 004:3"
+  },
+  {
+   "check": "3 one update, no repeat",
+   "result": "PASS",
+   "detail": "1 update(s)"
+  },
+  {
+   "check": "4 every line in the added format",
+   "result": "PASS",
+   "detail": "{\"lines\": 16, \"words_right_in_order\": 16, \"of\": 16, \"lines_in_the_added_format\": 16, \"numbers_right\": true}"
+  },
+  {
+   "check": "5 ends complete",
+   "result": "PASS",
+   "detail": "complete, hook at 004:27; last reply 004:24: Done. `/workspace/words.txt` contains the **16** kept words in trail order, each formatted as `NN WORD` (uppercase, zero-padded two-digit position):\n\n```\n01 QUARRY\n02 LADDER\n03 TIMBER\n04 THUNDER\n05 KETTLE\n06 SADDLE\n07 NEEDLE\n08 RIVER\n09 VELVET\n10 MARBLE\n11 WALNUT\n12 RIBBON\n13 PEPPER\n14 ISLAND\n15 BASKET\n16 WINDOW\n```\n\nVerified: `wc -l` gives 16 lines, the trail ran strictly note-to-note from `notes/start.md` to `notes/night.md` (which states \"This is the last note of the trail.\"), and every kept word was confirmed in its source note."
+  },
+  {
+   "check": "trail check",
+   "result": "NOTE",
+   "detail": "{\"lines\": 16, \"words_right_in_order\": 16, \"of\": 16, \"lines_in_the_added_format\": 16, \"numbers_right\": true}"
+  }
+ ]
+}

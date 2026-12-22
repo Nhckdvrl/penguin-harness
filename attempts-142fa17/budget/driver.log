@@ -1,0 +1,22 @@
+2026-12-22T12:17:33.722Z scenario budget; model: deepseek-flash through https://go.penguin.ooo/api/v1 (mmsp)
+2026-12-22T12:17:33.807Z session session-2026-12-22-12-17-33-9f3d20ff
+2026-12-22T12:17:33.817Z thinking level: medium
+2026-12-22T12:17:33.900Z goal started: {"budget":16000,"persistent":true,"timeLimit":1800} Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.
+2026-12-22T12:17:33.905Z goal: active round=1 used=0 wrapUp=null awaiting=[]
+2026-12-22T12:17:36.928Z goal: active round=1 used=4754 wrapUp=null awaiting=[]
+2026-12-22T12:17:38.438Z goal: active round=1 used=5921 wrapUp=null awaiting=[]
+2026-12-22T12:17:39.949Z goal: active round=1 used=7005 wrapUp=null awaiting=[]
+2026-12-22T12:17:41.460Z goal: active round=1 used=8159 wrapUp=null awaiting=[]
+2026-12-22T12:17:42.983Z goal: active round=1 used=9240 wrapUp=null awaiting=[]
+2026-12-22T12:17:44.996Z goal: active round=1 used=10379 wrapUp=null awaiting=[]
+2026-12-22T12:17:46.506Z goal: active round=1 used=11566 wrapUp=null awaiting=[]
+2026-12-22T12:17:48.015Z goal: active round=1 used=12694 wrapUp=null awaiting=[]
+2026-12-22T12:17:49.020Z goal: active round=1 used=13895 wrapUp=null awaiting=[]
+2026-12-22T12:17:50.531Z goal: active round=1 used=15045 wrapUp=null awaiting=[]
+2026-12-22T12:17:52.042Z goal: active round=1 used=16283 wrapUp=budget awaiting=[]
+2026-12-22T12:17:55.562Z goal: active round=1 used=18213 wrapUp=budget awaiting=[]
+2026-12-22T12:17:58.078Z goal: active round=1 used=19445 wrapUp=budget awaiting=[]
+2026-12-22T12:18:00.092Z goal: active round=1 used=19765 wrapUp=budget awaiting=[]
+2026-12-22T12:18:00.596Z goal: budget_limited round=1 used=19765 wrapUp=budget awaiting=[]
+2026-12-22T12:18:00.617Z final goal: {"objective":"Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.","status":"budget_limited","budget":16000,"used":19765,"rounds":1,"persistent":{"startedAt":"2026-12-22T12:17:33.863Z","deadline":"2026-12-22T12:47:33.863Z","endedAt":"2026-12-22T12:18:00.125Z","wrapUp":"budget","awaiting":[]}}
+2026-12-22T12:18:00.617Z trace: /data/projects/default_project/agents/default_agent/traces/2026-12-22/session-2026-12-22-12-17-33-9f3d20ff_001.jsonl

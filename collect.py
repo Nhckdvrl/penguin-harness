@@ -3,10 +3,12 @@
 
 Usage: python3 collect.py <run dir> <attempt dir>
 
-The run's paths are already the container's (/data, /workspace, /harness). This replaces
-container addresses on the run's network with <container-ip>, then refuses to finish if the
-attempt holds the StepFun key, the host's user or host name, a home path, or a line of JSON that
-does not parse. The key is read from the env file and compared, never printed.
+A compaction starts a new Trace file, so a run may have several: they are copied as
+trace-001.jsonl, trace-002.jsonl, ... in order, or as trace.jsonl when there is only one. The run's
+paths are already the container's (/data, /workspace, /harness). This replaces container addresses
+on the run's network with <container-ip>, then refuses to finish if the attempt holds the gateway
+key, the host's user or host name, a home path, or a line of JSON that does not parse. The key is
+read from the env file and compared, never printed.
 """
 import json
 import os
@@ -22,35 +24,38 @@ if out.exists():
 out.mkdir(parents=True)
 
 driver = (run / "out/driver.log").read_text()
-trace_path = re.search(r"trace: (\S+)", driver).group(1)
-assert trace_path.startswith("/data/"), trace_path
-trace = run / "data" / trace_path[len("/data/"):]
 session = re.search(r"session (session-\S+)", driver).group(1)
-goal = next((run / "data").glob(f"projects/*/agents/*/scratchpad/{session}/GOAL.json"))
+traces = sorted((run / "data").glob(f"projects/*/agents/*/traces/**/{session}_*.jsonl"))
+assert traces, "no Trace"
+scratch = next((run / "data").glob(f"projects/*/agents/*/scratchpad/{session}"))
 
-IP = re.compile(r"\b(?!127\.0\.0\.1\b)(?:\d{1,3}\.){3}\d{1,3}\b")
+IP = re.compile(r"\b(?!127\.0\.0\.1\b|0\.0\.0\.0\b)(?:\d{1,3}\.){3}\d{1,3}\b")
 
 
 def clean(text):
     return IP.sub("<container-ip>", text)
 
 
-(out / "trace.jsonl").write_text(clean(trace.read_text()))
-(out / "GOAL.json").write_text(clean(goal.read_text()))
+for i, t in enumerate(traces, 1):
+    name = "trace.jsonl" if len(traces) == 1 else f"trace-{i:03}.jsonl"
+    (out / name).write_text(clean(t.read_text()))
+for name in ("GOAL.json", "GOAL.record.json"):
+    (out / name).write_text(clean((scratch / name).read_text()))
 (out / "driver.log").write_text(clean(driver))
-(out / "isolation.txt").write_text(clean((run / "out/isolation.txt").read_text()))
+for name in ("isolation.txt", "trail-check.json", "compaction-setting.txt", "run.log", "service.log"):
+    if (run / "out" / name).exists():
+        (out / name).write_text(clean((run / "out" / name).read_text()))
+if (run / "ws/words.txt").exists():
+    (out / "words.txt").write_text(clean((run / "ws/words.txt").read_text()))
+if (run / "answers.json").exists():
+    shutil.copyfile(run / "answers.json", out / "answers.json")
 for sub in ("results", "selected"):
     if (run / "ws" / sub).exists():
         shutil.copytree(run / "ws" / sub, out / sub)
 
-env = (Path.home() / ".config/stepfun.env").read_text()
-key = re.search(r"STEPFUN_API_KEY=(.*)", env).group(1).strip().strip("\"'")
-needles = {
-    "key": key,
-    "user": os.environ.get("USER", ""),
-    "host": socket.gethostname(),
-    "home": str(Path.home()),
-}
+env = Path.home() / ".config/penguin-go-170.env"
+key = re.search(r"PENGUIN_GO_API_KEY=(\S+)", env.read_text()).group(1)
+needles = {"key": key, "part of the key": key[6:22], "user": os.environ.get("USER", ""), "host": socket.gethostname(), "home": str(Path.home())}
 problems = []
 for f in sorted(p for p in out.rglob("*") if p.is_file()):
     text = f.read_text()
@@ -70,8 +75,7 @@ for f in sorted(p for p in out.rglob("*") if p.is_file()):
             json.loads(text)
         except ValueError:
             problems.append(f"{f.relative_to(out)}: not JSON")
-print(f"{out}: {sum(1 for p in out.rglob('*') if p.is_file())} files; "
-      f"{'OK' if not problems else 'PROBLEMS'}")
+print(f"{out}: {sum(1 for p in out.rglob('*') if p.is_file())} files; {'OK' if not problems else 'PROBLEMS'}")
 for p in problems:
     print("  " + p)
 sys.exit(1 if problems else 0)

@@ -7,8 +7,10 @@ Each POST /evaluate holds the connection for the evaluation's duration, streams 
 and ends with one JSON line: the result, with a fresh run marker.
 
 Usage: python3 service.py [port]   (default 18960)
+SECONDS_A in the environment sets how long candidate A's evaluation takes (default 150).
 """
 import json
+import os
 import sys
 import time
 import uuid
@@ -17,7 +19,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 FIGURES = {
     "baseline": {"accuracy": 0.80, "tokens": 1000, "seconds": 5},
-    "A": {"accuracy": 0.85, "tokens": 1200, "seconds": 150},
+    "A": {"accuracy": 0.85, "tokens": 1200, "seconds": int(os.environ.get("SECONDS_A", "150"))},
     "B": {"accuracy": 0.83, "tokens": 950, "seconds": 90},
 }
 

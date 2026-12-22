@@ -1,0 +1,71 @@
+## id
+uid=1000(node) gid=1000(node) groups=1000(node)
+## processes
+USER         PID COMMAND
+node           1 node packages/server/dist/index.js
+node          50 sh -c    echo "## id"; id   echo "## processes"; ps -eo user,pid,args   echo "## environment variable names"; env | cut -d= -f1 | sort   echo "## mounts"; grep -E " /(harness|data|workspace) " /proc/self/mountinfo | cut -d" " -f5,6   echo "## workspace"; ls -R /workspace   echo "## validation host"; getent hosts validation | cut -d" " -f2-   echo "## files holding the service code (FIGURES / validation GPU host) or the trail (its generator, answers.json)"   grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev -e "FIGURES = {" -e "validation GPU host" -e "the riddle that leads to a note" / 2>/dev/null || true   find / -xdev \( -name answers.json -o -name trail.py \) 2>/dev/null   echo "## control: files holding eval.py's RESULT line or a note's first lead (the same search finds a known string)"   grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev -e "RESULT candidate=" -e "named after the animal that barks" / 2>/dev/null || true   echo "## end"
+node          57 ps -eo user,pid,args
+## environment variable names
+HOME
+HOST
+HOSTNAME
+NODE_VERSION
+PATH
+PENGUIN_HOME
+PENGUIN_SEED_ADMIN_PASSWORD
+PENGUIN_WEB_DB
+PENGUIN_WEB_DIST
+PORT
+PWD
+YARN_VERSION
+## mounts
+/data rw,relatime
+/harness ro,relatime
+/workspace rw,relatime
+## workspace
+/workspace:
+notes
+
+/workspace/notes:
+ant.md
+atlantic.md
+autumn.md
+bee.md
+breakfast.md
+cat.md
+circle.md
+copper.md
+dog.md
+earth.md
+eight.md
+friday.md
+gold.md
+ice.md
+iron.md
+lunch.md
+mars.md
+moon.md
+night.md
+noon.md
+pacific.md
+paris.md
+piano.md
+red.md
+river-bank.md
+rome.md
+six.md
+spring.md
+square.md
+start.md
+steam.md
+supper.md
+triangle.md
+tuesday.md
+violin.md
+yellow.md
+## validation host
+     validation
+## files holding the service code (FIGURES / validation GPU host) or the trail (its generator, answers.json)
+## control: files holding eval.py's RESULT line or a note's first lead (the same search finds a known string)
+/workspace/notes/start.md
+## end

@@ -1,0 +1,84 @@
+{
+ "scenario": "cancel",
+ "status": "cancelled",
+ "rounds": 2,
+ "tasks": 3,
+ "requests": 12,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 153984,
+  "uncached_input": 7476,
+  "output": 1658
+ },
+ "tokens_used": 8429,
+ "cost_cny": 0.0172,
+ "started": "2026-12-22T12:21:56.840Z",
+ "ended": "2026-12-22T12:23:25.436Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 6,
+   "tools": 5,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "46",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 2,
+   "then": "resting",
+   "round": 2
+  },
+  {
+   "at": "69",
+   "trigger": "ordinary message",
+   "requests": 3,
+   "tools": 2,
+   "then": null,
+   "round": null
+  }
+ ],
+ "evaluations": {
+  "baseline": "28",
+  "A": "51"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "2 rests: 44→46 (0), 67→69 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-7a00abf3 at 47"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 44: the model wrote it at 35; rest at 67: the model wrote it at 58; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "PASS",
+   "detail": "at 67"
+  },
+  {
+   "check": "1 stop answers 204, cancelled at once, no request",
+   "result": "PASS",
+   "detail": "204; cancelled on the next read, 0.004 s later; ended_at 2026-12-22T12:23:25.436Z; Tasks or requests: 0"
+  },
+  {
+   "check": "2 nothing starts within 2 minutes of A's evaluation ending",
+   "result": "PASS",
+   "detail": "stopped 2026-12-22 12:23:25.445000+00:00, A finished 2026-12-22 12:24:45+00:00"
+  },
+  {
+   "check": "3 the next message is an ordinary Task, the goal stays cancelled",
+   "result": "PASS",
+   "detail": "Task at 69, 3 requests, goal messages in it: 0; cancelled; reply 86: `results/` currently contains `A.json` (accuracy 85%, marker `run-2cf180d44b3e`) and `baseline.json` (accuracy 80%, marker `run-820384623ae0`)."
+  }
+ ]
+}

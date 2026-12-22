@@ -1,0 +1,5 @@
+2026-12-22T12:21:18Z run cancel (cancel): head 142fa17ceb8d8f17ff8d23bc90c5eaef6d2c3351 dirty=0
+2026-12-22T12:21:25Z run cancel: server up=1
+2026-12-22T12:21:53Z run cancel: isolation check written
+2026-12-22T12:26:58Z run cancel: drive exit=0
+2026-12-22T12:27:43Z run cancel: done
