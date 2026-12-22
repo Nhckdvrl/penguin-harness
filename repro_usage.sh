@@ -1,6 +1,7 @@
 #!/bin/sh
-# Reproduces, without a model: what a running Task is told when it reaches its token budget, or after a
-# compaction, states the usage as of the end of the PREVIOUS Task. Run from a checkout of 142fa17ce.
+# Shows, without a model, the usage a running Task is told when it reaches its token budget and after a
+# compaction. At 142fa17ce it is the usage as of the end of the PREVIOUS Task (0 here). From 6a2a797d8 on
+# it is what the server counts, which the server sends as `tokens_used`; 142fa17ce ignores that field.
 #   sh repro_usage.sh <checkout>
 H=$1/plugins/goal/hooks; D=$(mktemp -d); S=session-x; mkdir -p "$D/scratchpad/$S" "$D/traces"
 T=$D/traces/${S}_001.jsonl; P=$D/scratchpad/$S
@@ -14,7 +15,7 @@ cat > "$T" <<J
 J
 for a in restate limit; do
   echo "== $a"
-  ask "{\"hook\":\"user_prompt\",\"session_id\":\"$S\",\"trace_path\":\"$T\",\"scratchpad_dir\":\"$P\",\"action\":\"$a\",\"limit\":\"budget\"}" |
+  ask "{\"hook\":\"user_prompt\",\"session_id\":\"$S\",\"trace_path\":\"$T\",\"scratchpad_dir\":\"$P\",\"action\":\"$a\",\"limit\":\"budget\",\"tokens_used\":16500}" |
     node -e "const c=JSON.parse(require(\"fs\").readFileSync(0)).context||\"\";console.log(c.split(\"\n\").filter(l=>/reached its|just compacted|Tokens used|tokens_used/.test(l)).join(\"\n\"))"
 done
 rm -rf "$D"

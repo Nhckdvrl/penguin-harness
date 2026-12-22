@@ -25,10 +25,12 @@ Line numbers are those of the run's `trace.jsonl`; `002:4` is line 4 of `trace-0
 starts a new Trace file). `analysis.json` in each run's folder holds every check with its lines.
 
 - **`demo2`, `demo3`: the scenario, from start to end.** The goal rested on A's evaluation (63; 75). The
-  interjection was answered by one Task without moving the round (65–87; 77–91) and became the goal's
-  only update, word for word. A's report opened the next round, whose message carried the update (91;
-  95), and A was dropped for using 1,200 Tokens against the baseline's 1,000 (107; 110). B's report
-  opened another round (112; 115); B was kept and `selected/MARKER` is the marker of `results/B.json`.
+  interjection was answered by one Task without moving the round (65–87; 77–91): the Agent gave the
+  baseline's figures, said that A was still running and took in the constraint (70; 88). The message
+  became the goal's only update, word for word. A's report opened the next round, whose message carried
+  the update (91; 95), and A was dropped for using 1,200 Tokens against the baseline's 1,000 (107; 110).
+  B's report opened another round (112; 115); B was kept and `selected/MARKER` is the marker of
+  `results/B.json`.
 - **`demo1`: the model polled instead of resting.** It started A in the background, then waited for it
   with `input_command`, 100 seconds at a time (53, 60), and did the same for the baseline (40) and B
   (73), although the tool's answer and the goal's message both say not to poll. The goal never rested,
@@ -53,10 +55,13 @@ In every run no request was made during a rest, and each background report was d
 rest was one the model asked for, apart from the ones after an interjection, where it leaves the status
 as it is; the rule that rests an idle goal after three rounds never came into play.
 
-One defect showed up. What a *running* Task is told at a limit or after a compaction gives the usage as
+One defect showed up. What a *running* Task was told at a limit or after a compaction gave the usage as
 of the end of the previous Task: the message that says the budget is used up also says `Tokens used: 0 /
 16000` (`budget` 83, `compaction` 002:4, 003:4, 004:4). The limits themselves, `GET /goal` and the
-messages between Tasks use the right figure. `sh repro_usage.sh <checkout>` shows it without a model.
+messages between Tasks used the right figure. The pull request's next commit, `6a2a797d8`, fixes this and
+nothing else. The runs were not repeated on it; its tests check both messages through the real server
+and goal package with a scripted model. `sh repro_usage.sh <checkout>` shows them without a model: 0 at
+`142fa17ce`, 16,500 from `6a2a797d8` on.
 
 ## How the runs were isolated
 
