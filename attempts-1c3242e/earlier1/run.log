@@ -1,0 +1,5 @@
+2026-12-24T18:06:44Z run earlier1 (earlier): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T18:06:51Z run earlier1: server up=1
+2026-12-24T18:08:55Z run earlier1: isolation check written
+2026-12-24T18:18:07Z run earlier1: drive exit=0
+2026-12-24T18:18:39Z run earlier1: done

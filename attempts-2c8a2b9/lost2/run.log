@@ -1,0 +1,6 @@
+2026-12-25T05:42:53Z run lost2: candidate A takes 150 s
+2026-12-25T05:42:53Z run lost2 (lost): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-25T05:43:00Z run lost2: server up=1
+2026-12-25T05:43:12Z run lost2: isolation check written
+2026-12-25T05:46:35Z run lost2: drive exit=0
+2026-12-25T05:47:07Z run lost2: done

@@ -1,0 +1,5 @@
+2026-12-24T18:18:49Z run stopped (stopped): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T18:18:55Z run stopped: server up=1
+2026-12-24T18:19:11Z run stopped: isolation check written
+2026-12-24T18:20:33Z run stopped: drive exit=0
+2026-12-24T18:21:05Z run stopped: done

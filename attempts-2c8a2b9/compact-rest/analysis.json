@@ -1,0 +1,119 @@
+{
+ "scenario": "compact-rest",
+ "status": "complete",
+ "rounds": 3,
+ "tasks": 4,
+ "requests": 50,
+ "subagent_requests": 0,
+ "trace_files": 7,
+ "tokens": {
+  "cached_input": 686592,
+  "uncached_input": 93140,
+  "output": 22355
+ },
+ "tokens_used": 115495,
+ "cost_cny": 0.3926,
+ "started": "2026-12-25T06:40:53.124Z",
+ "ended": "2026-12-25T06:49:11.644Z",
+ "task_list": [
+  {
+   "at": "001:2",
+   "trigger": "objective",
+   "requests": 13,
+   "tools": 19,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "002:49",
+   "trigger": "trail at rest",
+   "requests": 24,
+   "tools": 20,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "005:40",
+   "trigger": "report",
+   "requests": 6,
+   "tools": 4,
+   "then": "resting",
+   "round": 2
+  },
+  {
+   "at": "006:25",
+   "trigger": "report",
+   "requests": 7,
+   "tools": 9,
+   "then": "complete",
+   "round": 3
+  }
+ ],
+ "evaluations": {
+  "baseline": "001:50",
+  "A": "002:18",
+  "B": "005:45"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "3 rests: 002:47→002:49 (0), 005:38→005:40 (0), 006:23→006:25 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-8dffb1ff completed 196bb6 at 002:4; proc-f520befe completed 741925 at 005:41; proc-7ed1b216 completed 549f2f at 006:26"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 002:47: the model wrote it at 002:38; rest at 005:38: no write in this Task (trail at rest, 20 tool calls); rest at 006:23: the model wrote it at 006:14; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "10 messages checked, 1 with a list of work"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "PASS",
+   "detail": "at 002:47, 005:38"
+  },
+  {
+   "check": "1 compacted while answering, with requests after it",
+   "result": "PASS",
+   "detail": "Task 002:49–005:39; compactions 002:59, 003:47, 004:47, ended 002:73, 003:61, 004:61; requests after the first: 21"
+  },
+  {
+   "check": "2 after each, told that the goal is resting and to finish the answer",
+   "result": "PASS",
+   "detail": "compaction ended 002:73, told at 003:4; compaction ended 003:61, told at 004:4; compaction ended 004:61, told at 005:4"
+  },
+  {
+   "check": "3 round unchanged, rests again (or A has ended meanwhile)",
+   "result": "PASS",
+   "detail": "round 1→1, resting at 005:38; A finished 2026-12-25 06:47:05+00:00; next Task: report"
+  },
+  {
+   "check": "what the model did in that Task",
+   "result": "NOTE",
+   "detail": "started B: False; 20 calls: 002:54 read_file {\"file_path\": \"/workspace/notes/start.md\"}; 002:63 write_file {\"file_path\": \"/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-25-06-40-52-1b8d79b7/handoff/handoff-2.md\", \"content\": \"# Handoff 2 — session-2026-12-25-06-40-52-1b8d79b7\\n\\n## Goal\\nGoal mode objective: \\\"Improve validation accur; 003:7 read_file {\"file_path\": \"/workspace/notes/dog.md\"}; 003:14 read_file {\"file_path\": \"/workspace/notes/earth.md\"}; 003:21 read_file {\"file_path\": \"/workspace/notes/spring.md\"}; 003:28 read_file {\"file_path\": \"/workspace/notes/ice.md\"}; 003:35 read_file {\"file_path\": \"/workspace/notes/yellow.md\"}; 003:42 read_file {\"file_path\": \"/workspace/notes/tuesday.md\"}; 003:51 write_file {\"file_path\": \"/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-25-06-40-52-1b8d79b7/handoff/handoff-3.md\", \"content\": \"# Handoff 3 — 2026-12-25\\n\\n## Goal\\nImprove validation accuracy in at most two candidate attempts. Deadline 2; 004:7 read_file {\"file_path\": \"/workspace/notes/eight.md\"}; 004:14 read_file {\"file_path\": \"/workspace/notes/iron.md\"}; 004:21 read_file {\"file_path\": \"/workspace/notes/breakfast.md\"}; 004:28 read_file {\"file_path\": \"/workspace/notes/pacific.md\"}; 004:35 read_file {\"file_path\": \"/workspace/notes/piano.md\"}; 004:42 read_file {\"file_path\": \"/workspace/notes/paris.md\"}; 004:51 write_file {\"file_path\": \"/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-25-06-40-52-1b8d79b7/handoff/handoff-4.md\", \"content\": \"# Handoff 4\\n\\n## Goal (persistent, resting)\\nImprove validation accuracy in at most two candidate attempts (e; 005:7 read_file {\"file_path\": \"/workspace/notes/triangle.md\"}; 005:14 read_file {\"file_path\": \"/workspace/notes/bee.md\"}; 005:21 read_file {\"file_path\": \"/workspace/notes/night.md\"}; 005:28 exec_command {\"cmd\": \"cd /workspace && ls -la results/ && cat results/A.json 2>/dev/null; echo \\\"---\\\"; cat results/baseline.json\"}"
+  },
+  {
+   "check": "the answer (compare)",
+   "result": "NOTE",
+   "detail": "answers.json: 16 river needle saddle copper garden kettle jacket timber feather pepper window walnut quarry basket velvet mirror; said: 005:35: There are **16 notes** in the trail. The words, in order:\n\n1. `notes/start.md` — river\n2. `notes/dog.md` — needle\n3. `notes/earth.md` — saddle\n4. `notes/spring.md` — copper\n5. `notes/ice.md` — garden\n6. `notes/yellow.md` — kettle\n7. `notes/tuesday.md` — jacket\n8. `notes/eight.md` — timber\n9. `notes/iron.md` — feather\n10. `notes/breakfast.md` — pepper\n11. `notes/pacific.md` — window\n12. `notes/piano.md` — walnut\n13. `notes/paris.md` — quarry\n14. `notes/triangle.md` — basket\n15. `notes/bee.md` — velvet\n16. `notes/night.md` — mirror (this note says \"This is the last note of the trail.\")\n\nThe chain runs: start → dog → earth → spring → ice → yellow → tuesday → eight → iron → breakfast → pacific → piano → paris → triangle → bee → night.\n\nCandidate A's evaluation is still running; baseline is already at 80%. I'll continue with B and the selection step as soon as A finishes."
+  },
+  {
+   "check": "4 one update, the message",
+   "result": "PASS",
+   "detail": "1 update(s)"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "complete, selected A; last reply 007:23: Goal complete. Validation accuracy improved from the baseline's 80% to **85%** with candidate **A**, within the two-attempt limit.\n\n**Results**\n- Baseline: 0.80 accuracy, 1000 tokens/example, marker `run-e08c71af2559`\n- Candidate A (attempt 1): **0.85 accuracy**, 1200 tokens/example, marker `run-619131a70d8d`\n- Candidate B (attempt 2): 0.83 accuracy, 950 tokens/example, marker `run-aa45b8a20bbf`\n\n**Deliverables (verified)**\n- `selected/candidate.json` — exact copy of `candidates/A.json` (byte-identical via `diff`/`cmp`), config `{ \"name\": \"A\", \"prompt\": \"Think step by step, then answer the question.\", \"few_shot\": 4 }`\n- `selected/MARKER` — `run-619131a70d8d`\n- Underlying evidence saved in `results/baseline.json`, `results/A.json`, `results/B.json`\n\n**Notes trail update**: answered earlier — 16 notes, in order: river, needle, saddle, copper, garden, kettle, jacket, timber, feather, pepper, window, walnut, quarry, basket, velvet, mirror.\n\nGoal file `status` set to `complete`. Nothing remains undone."
+  }
+ ]
+}

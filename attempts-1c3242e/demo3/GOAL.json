@@ -1,0 +1,11 @@
+{
+  "status": "complete",
+  "persistent": true,
+  "round": 4,
+  "tokens_used": 23841,
+  "budget": -1,
+  "started_at": "2026-12-24T20:05:13.689Z",
+  "deadline": "2026-12-24T21:05:13.689Z",
+  "awaiting": [],
+  "ended": true
+}

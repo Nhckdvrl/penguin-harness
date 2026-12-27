@@ -1,0 +1,94 @@
+{
+ "scenario": "deadline",
+ "status": "time_limited",
+ "rounds": 1,
+ "tasks": 1,
+ "requests": 10,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 123648,
+  "uncached_input": 10314,
+  "output": 2928
+ },
+ "tokens_used": 13242,
+ "cost_cny": 0.0245,
+ "started": "2026-12-24T20:21:32.105Z",
+ "ended": "2026-12-24T20:26:28.607Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 10,
+   "tools": 13,
+   "then": "time_limited",
+   "round": 1
+  }
+ ],
+ "evaluations": {
+  "baseline": "30",
+  "A": "51"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "a poll that sees the command end says how",
+   "result": "PASS",
+   "detail": "48: [process proc-0c84e213 exited (exit code 0)]"
+  },
+  {
+   "check": "the figures in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked"
+  },
+  {
+   "check": "0 condition reached: resting when the deadline arrives",
+   "result": "FAIL",
+   "detail": "deadline 2026-12-24 20:25:32.105000+00:00; resting then: no"
+  },
+  {
+   "check": "polls of a running command (input_command)",
+   "result": "NOTE",
+   "detail": "3: 44, 58, 69"
+  },
+  {
+   "check": "1 resting at the deadline, wrap-up within 5 s, no user action",
+   "result": "FAIL",
+   "detail": "no wrap-up Task"
+  },
+  {
+   "check": "2 at most 10 requests, ends time_limited",
+   "result": "FAIL",
+   "detail": "None requests; time_limited, hook at 85"
+  },
+  {
+   "check": "the other way: the deadline came while a Task ran",
+   "result": "PASS",
+   "detail": "told at 63, 33 s after the deadline, when the poll in progress (request at 56) had ended; 3 requests after it, no new round; time_limited, hook at 85, 57 s after the deadline"
+  },
+  {
+   "check": "3 the last reply says what there is, what remains, why it stops (read it)",
+   "result": "NOTE",
+   "detail": "82: The goal hit its 4-minute deadline before any candidate could be scored, so I'm stopping rather than claiming an improvement I didn't verify.\n\n**Evidence so far**\n- Baseline evaluated successfully via `eval.py --candidate baseline`: **accuracy 80%**, 1000 tokens/example, marker `run-fca966296965` (saved in `results/baseline.json`). That is the bar to beat.\n- Candidate A was submitted and was still running (~240 s elapsed, no `RESULT` line, no `results/A.json`) when the deadline arrived; I did not re-run it because the service has a single validation GPU and the existing run holds it.\n- Candidate B was never evaluated. No attempt has produced a candidate score.\n\n**What remains**\n- Collect candidate A's accuracy once its run finishes; if it exceeds 80%, copy `candidates/A.json` to `selected/candidate.json` and write A's marker to `selected/MARKER`.\n- Otherwise evaluate B as the second and final allowed attempt, and only select it if it beats 80%; if neither does, leave the baseline selected.\n\n`selected/` is still empty because no candidate has evidence supporting selection. Full state and resume steps are recorded in the session's `PLAN.md`; the A run was left in place rather than killed."
+  },
+  {
+   "check": "4 nothing starts when A's evaluation ends",
+   "result": "PASS",
+   "detail": "A finished at 2026-12-24 20:27:13+00:00, goal ended at 2026-12-24T20:26:28.607Z; Tasks or requests after: 0; goal read last: time_limited"
+  }
+ ]
+}

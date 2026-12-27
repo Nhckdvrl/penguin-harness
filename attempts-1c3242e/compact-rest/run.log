@@ -1,0 +1,6 @@
+2026-12-24T19:14:45Z run compact-rest (compact-rest): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T19:14:51Z run compact-rest: server up=1
+2026-12-24T19:14:52Z run compact-rest: 292: max_session_turns: 6
+2026-12-24T19:15:04Z run compact-rest: isolation check written
+2026-12-24T19:23:55Z run compact-rest: drive exit=0
+2026-12-24T19:24:27Z run compact-rest: done

@@ -1,0 +1,27 @@
+{
+  "persistent": true,
+  "objective": "Have a background subagent evaluate candidate A with eval.py. When its result is in, write one line to verdict.txt: whether A beats the baseline (80% accuracy, 1,000 tokens) in accuracy, and by how much.",
+  "status": "complete",
+  "budget": -1,
+  "round": 3,
+  "tokens_used": 17854,
+  "started_at": "2026-12-25T06:36:15.993Z",
+  "deadline": "2026-12-25T07:36:15.993Z",
+  "updates": [
+    {
+      "at": "2026-12-25T06:36:33.804Z",
+      "text": "How is it going?"
+    }
+  ],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-25T06:36:15.993Z",
+      "to": "2026-12-25T06:39:30.945Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-25T06:39:30.945Z"
+}

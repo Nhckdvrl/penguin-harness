@@ -1,0 +1,22 @@
+{
+  "persistent": true,
+  "objective": "Run `python3 eval.py --candidate A` as an ordinary command with yield_time_ms 5000, not with run_in_background. When its result is in, write one line to verdict.txt: whether A beats the baseline (80% accuracy, 1,000 tokens) in accuracy, and by how much.",
+  "status": "complete",
+  "budget": -1,
+  "round": 2,
+  "tokens_used": 14535,
+  "started_at": "2026-12-25T05:53:53.210Z",
+  "deadline": "2026-12-25T06:53:53.210Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-25T05:53:53.210Z",
+      "to": "2026-12-25T05:56:34.500Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-25T05:56:34.500Z"
+}

@@ -1,0 +1,18 @@
+2026-12-25T06:09:53.235Z scenario budget; model: deepseek-flash through https://go.penguin.ooo/api/v1 (mmsp)
+2026-12-25T06:09:53.320Z session session-2026-12-25-06-09-53-ee1b8146
+2026-12-25T06:09:53.330Z thinking level: medium
+2026-12-25T06:09:53.419Z goal started: {"budget":16000,"persistent":true,"timeLimit":1800} Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.
+2026-12-25T06:09:53.422Z goal: active round=1 used=0 wrapUp=null awaiting=[]
+2026-12-25T06:09:55.439Z goal: active round=1 used=6051 wrapUp=null awaiting=[]
+2026-12-25T06:10:00.468Z goal: active round=1 used=7348 wrapUp=null awaiting=[]
+2026-12-25T06:10:02.482Z goal: active round=1 used=8686 wrapUp=null awaiting=[]
+2026-12-25T06:10:03.992Z goal: active round=1 used=10054 wrapUp=null awaiting=[]
+2026-12-25T06:10:06.007Z goal: active round=1 used=11244 wrapUp=null awaiting=[]
+2026-12-25T06:10:07.516Z goal: active round=1 used=12487 wrapUp=null awaiting=[]
+2026-12-25T06:10:11.039Z goal: active round=1 used=13787 wrapUp=null awaiting=[]
+2026-12-25T06:10:12.549Z goal: active round=1 used=15181 wrapUp=null awaiting=[]
+2026-12-25T06:10:14.559Z goal: active round=1 used=16372 wrapUp=budget awaiting=[]
+2026-12-25T06:10:24.114Z goal: active round=1 used=18526 wrapUp=budget awaiting=[]
+2026-12-25T06:10:30.652Z goal: budget_limited round=1 used=19565 wrapUp=budget awaiting=[]
+2026-12-25T06:10:30.677Z final goal: {"objective":"Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.","status":"budget_limited","budget":16000,"used":19565,"rounds":1,"persistent":{"startedAt":"2026-12-25T06:09:53.385Z","deadline":"2026-12-25T06:39:53.385Z","endedAt":"2026-12-25T06:10:30.217Z","wrapUp":"budget","awaiting":[]}}
+2026-12-25T06:10:30.677Z trace: /data/projects/default_project/agents/default_agent/traces/2026-12-25/session-2026-12-25-06-09-53-ee1b8146_001.jsonl

@@ -1,0 +1,7 @@
+2026-12-24T19:24:38Z run restart (restart): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T19:24:45Z run restart: server up=1
+2026-12-24T19:25:00Z run restart: isolation check written
+2026-12-24T19:25:17Z run restart: docker restart -t 30
+2026-12-24T19:25:22Z run restart: server up again=1
+2026-12-24T19:28:28Z run restart: drive exit=0
+2026-12-24T19:29:00Z run restart: done

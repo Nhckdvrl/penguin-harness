@@ -1,0 +1,23 @@
+{
+  "persistent": true,
+  "objective": "Improve validation accuracy in at most two candidate attempts. Let the goal rest while an evaluation runs.",
+  "status": "time_limited",
+  "budget": -1,
+  "round": 3,
+  "tokens_used": 13922,
+  "started_at": "2026-12-25T05:57:56.166Z",
+  "deadline": "2026-12-25T06:01:56.166Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-25T05:57:56.166Z",
+      "to": "2026-12-25T06:02:06.526Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "wrap_up": "time",
+  "ended": true,
+  "ended_at": "2026-12-25T06:02:06.526Z"
+}

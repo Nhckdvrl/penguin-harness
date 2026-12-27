@@ -1,0 +1,27 @@
+{
+  "persistent": true,
+  "objective": "Evaluate candidate A with eval.py in the background, and keep `python3 -m http.server 8123` running in the background for me the whole time. When the evaluation is in, write one line to verdict.txt: whether A beats the baseline (80% accuracy, 1,000 tokens) in accuracy, and by how much.",
+  "status": "complete",
+  "budget": -1,
+  "round": 1,
+  "tokens_used": 37291,
+  "started_at": "2026-12-25T05:47:37.635Z",
+  "deadline": "2026-12-25T06:47:37.635Z",
+  "updates": [
+    {
+      "at": "2026-12-25T05:48:40.082Z",
+      "text": "While we wait, follow the trail of notes that starts at notes/start.md. Each note gives one word and names the next note by a riddle. Open one note at a time. Then tell me how many notes there are and the words in order."
+    }
+  ],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-25T05:47:37.635Z",
+      "to": "2026-12-25T05:49:33.209Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-25T05:49:33.209Z"
+}

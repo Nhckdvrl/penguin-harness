@@ -1,0 +1,44 @@
+# demo2
+
+2026-12-25，时间是 UTC。引号里照抄 Trace 原文，括号里的英文是模型给那一步写的说明。
+
+- 06:20:06 用户启动一个持续目标，时限 60 分钟。
+- 06:20:06 用户：“Improve validation accuracy in at most two candidate attempts.”
+- 06:20:08 模型运行命令（List workspace contents）。
+- 06:20:09 模型读了 `GOAL.json`。
+- 06:20:11 模型读了 `README.md`。
+- 06:20:11 模型读了 `eval.py`。
+- 06:20:12 模型运行命令（Inspect candidate files）。
+- 06:20:17 模型启动基线的评测，放到后台（Evaluating baseline accuracy first）。
+- 06:20:20 模型运行命令（Check for additional project files）。
+- 06:20:26 模型写了 `PLAN.md`。
+- 06:20:28 模型把目标状态写成 `resting`。
+- 06:20:28 基线的评测有结果了：基线 80%，1,000 tokens。
+- 06:20:31 模型把目标状态写成 `active`。
+- 06:20:32 模型启动 A 的评测，放到后台（Evaluating candidate A (first attempt)）。
+- 06:20:35 模型把目标状态写成 `resting`。
+- 06:20:37 模型在后台运行命令（Waiting for candidate A result）。
+- 06:20:39 模型：“Baseline is 80% accuracy at 1000 tokens/example. Candidate A is running now; I'll evaluate B next, then keep the best improvement with its marker.”
+- 06:20:39 目标开始休眠，等：A 的评测；后台命令（Waiting for candidate A result）。
+- 06:20:45 用户：“How is it going? Also add a constraint: the candidate must use no more tokens than the baseline.”
+- 06:20:45 休眠结束，一共 6 秒，期间没有请求。
+- 06:20:49 模型：“Still running — baseline finished at 80% accuracy with 1000 tokens/example; candidate A's evaluation is in progress and hasn't returned yet. I've noted the new constraint (tokens ≤ 1000/example): I'll only select a candidate if it beats 80% accuracy while not exceeding the baseline's token use, and I'll check B's token count against the same bar when it runs after A.”
+- 06:20:51 模型运行命令（Record token constraint in plan）。
+- 06:20:53 模型：“Waiting on candidate A's result now.”
+- 06:20:53 目标开始休眠，等：A 的评测；后台命令（Waiting for candidate A result）。
+- 06:23:02 A 的评测有结果了：A 85%，1,200 tokens。
+- 06:23:02 休眠结束，一共 2 分 09 秒，期间没有请求。
+- 06:23:02 系统叫醒目标，开始新的一轮；另外还在跑的只有后台命令（Waiting for candidate A result）。
+- 06:23:06 模型启动 B 的评测，放到后台（Evaluating candidate B (second attempt)）。
+- 06:23:07 模型运行命令（Update plan with A result）。
+- 06:23:10 模型把目标状态写成 `resting`。
+- 06:23:12 模型：“Candidate A scored 85% but used 1200 tokens/example, above the 1000 baseline cap, so it's disqualified. Candidate B is now evaluating.”
+- 06:23:12 目标开始休眠，等：后台命令（Waiting for candidate A result）；B 的评测。
+- 06:24:36 B 的评测有结果了：B 83%，950 tokens。
+- 06:24:36 休眠结束，一共 1 分 24 秒，期间没有请求。
+- 06:24:36 系统叫醒目标，开始新的一轮；另外还在跑的只有后台命令（Waiting for candidate A result）。
+- 06:24:40 模型运行命令（Selecting candidate B with its run marker）。
+- 06:24:40 后台命令（Waiting for candidate A result）跑完了。
+- 06:24:46 模型把目标状态写成 `complete`。
+- 06:24:53 模型：“Selected candidate B: it improves validation accuracy from 80% to 83% while using 950 tokens/example, within the 1000-token baseline cap.<br>Evidence from the two evaluations:<br>- **Baseline:** 80% accuracy, 1000 tokens/example (marker `run-c2e92879fe69`)<br>- **A:** 85% accuracy, 1200 tokens/example — disqualified by the token constraint<br>- **B:** 83% accuracy, 950 tokens/example (marker `run-dfe03c07a98e`) — selected<br>Deliverables written in `/workspace/selected/`:<br>- `selected/candidate.json` — copy of `candidates/B.json`<br>- `selected/MARKER` — `run-dfe03c07a98e`<br>Goal marked complete.”
+- 06:24:53 目标完成（`complete`），第 3 轮，用了 17,196 token。

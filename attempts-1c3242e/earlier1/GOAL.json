@@ -1,0 +1,11 @@
+{
+  "status": "cancelled",
+  "persistent": true,
+  "round": 2,
+  "tokens_used": 10802,
+  "budget": -1,
+  "started_at": "2026-12-24T18:09:03.751Z",
+  "deadline": "2026-12-24T19:09:03.751Z",
+  "awaiting": [],
+  "ended": true
+}

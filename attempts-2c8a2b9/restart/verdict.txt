@@ -1,0 +1,1 @@
+Candidate A beats the baseline in accuracy by 5 percentage points (85% vs 80%).

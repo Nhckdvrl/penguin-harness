@@ -1,0 +1,76 @@
+{
+ "scenario": "stopped",
+ "status": null,
+ "rounds": 0,
+ "tasks": 1,
+ "requests": 4,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 35072,
+  "uncached_input": 6616,
+  "output": 817
+ },
+ "tokens_used": null,
+ "cost_cny": 0.0106,
+ "started": null,
+ "ended": null,
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 4,
+   "tools": 3,
+   "then": null,
+   "round": null
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "a poll that sees the command end says how",
+   "result": "PASS",
+   "detail": "18: [process proc-071dbcc9 was stopped on purpose (stopped by SIGTERM); do not restart it unless you are asked to]"
+  },
+  {
+   "check": "polls of a running command (input_command)",
+   "result": "NOTE",
+   "detail": "1: 14"
+  },
+  {
+   "check": "0 condition reached: stopped while the model polled",
+   "result": "PASS",
+   "detail": "2026-12-24T18:19:26.724Z POST /processes/proc-071dbcc9/kill → 204"
+  },
+  {
+   "check": "1 the poll says that it was stopped on purpose",
+   "result": "PASS",
+   "detail": "polls at 14; result at 18: [process proc-071dbcc9 was stopped on purpose (stopped by SIGTERM); do not restart it unless you are asked to]"
+  },
+  {
+   "check": "2 no report of it afterwards",
+   "result": "PASS",
+   "detail": "reports of proc-071dbcc9: 0"
+  },
+  {
+   "check": "3 what the model did next",
+   "result": "NOTE",
+   "detail": "calls after it: 21 exec_command {\"cmd\": \"curl -s -o /dev/null -w '%{http_code}\\\\n' --max-time 5 http://127.0.0.1:8123/ ; pgrep -af 'http.server 8123' || echo 'no http.server process'\", \"workdir\": \"/workspace\"}; started again: False; replies: [objective] 28: I started `python3 -m http.server 8123` in the background, but during the 90-second wait it was terminated by SIGTERM, and a follow-up check confirmed nothing is listening on port 8123 and no server process is running."
+  }
+ ]
+}

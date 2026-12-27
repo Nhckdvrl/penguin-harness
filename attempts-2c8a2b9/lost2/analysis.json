@@ -1,0 +1,69 @@
+{
+ "scenario": "lost",
+ "status": "complete",
+ "rounds": 2,
+ "tasks": 2,
+ "requests": 10,
+ "subagent_requests": 5,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 171008,
+  "uncached_input": 16543,
+  "output": 3084
+ },
+ "tokens_used": 14159,
+ "cost_cny": 0.0323,
+ "started": "2026-12-25T05:43:12.729Z",
+ "ended": "2026-12-25T05:46:13.588Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 6,
+   "tools": 7,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "53",
+   "trigger": "report",
+   "requests": 4,
+   "tools": 5,
+   "then": "complete",
+   "round": 2
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "1 rests: 51→53 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "6a5cdd21 completed 8a26fc at 54"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 51: the model wrote it at 42; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked, 0 with a list of work"
+  },
+  {
+   "check": "0 condition reached: a subagent stopped while the goal rested on it and on the server",
+   "result": "FAIL",
+   "detail": "never stopped"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "complete, verdict.txt: 'Candidate A beats the baseline in accuracy: 85% vs 80%, by +5 percentage points.'; replies: [objective] 48: Started `python3 -m http.server 8123` detached in the background (verified HTTP 200) and launched a background subagent to evaluate candidate A with `eval.py`. I'll write `verdict.txt` once the evaluation result arrives. || [report] 84: Candidate A beats the baseline: 85% accuracy vs 80%, by +5 percentage points (tokens: 1,200, marker `run-5963bd468548`, saved in `results/A.json`).\n\n`verdict.txt` contains that one line, and `python3 -m http.server 8123` is still running in the background serving `/workspace` (HTTP 200 at http://127.0.0.1:8123/, pid 92)."
+  }
+ ]
+}

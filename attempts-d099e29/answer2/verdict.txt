@@ -1,0 +1,1 @@
+A beats the baseline in accuracy: 85% vs 80%, by 5 percentage points (5pp).

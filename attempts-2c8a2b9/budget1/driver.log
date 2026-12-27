@@ -1,0 +1,14 @@
+2026-12-25T06:08:25.538Z scenario budget; model: deepseek-flash through https://go.penguin.ooo/api/v1 (mmsp)
+2026-12-25T06:08:25.619Z session session-2026-12-25-06-08-25-6bb6089b
+2026-12-25T06:08:25.628Z thinking level: medium
+2026-12-25T06:08:25.715Z goal started: {"budget":16000,"persistent":true,"timeLimit":1800} Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.
+2026-12-25T06:08:25.720Z goal: active round=1 used=0 wrapUp=null awaiting=[]
+2026-12-25T06:08:28.742Z goal: active round=1 used=10935 wrapUp=null awaiting=[]
+2026-12-25T06:08:31.256Z goal: active round=1 used=12255 wrapUp=null awaiting=[]
+2026-12-25T06:08:33.269Z goal: active round=1 used=13629 wrapUp=null awaiting=[]
+2026-12-25T06:08:34.780Z goal: active round=1 used=14791 wrapUp=null awaiting=[]
+2026-12-25T06:08:36.289Z goal: active round=1 used=16010 wrapUp=budget awaiting=[]
+2026-12-25T06:08:46.856Z goal: active round=1 used=18265 wrapUp=budget awaiting=[]
+2026-12-25T06:08:51.883Z goal: budget_limited round=1 used=19281 wrapUp=budget awaiting=[]
+2026-12-25T06:08:51.904Z final goal: {"objective":"Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.","status":"budget_limited","budget":16000,"used":19281,"rounds":1,"persistent":{"startedAt":"2026-12-25T06:08:25.680Z","deadline":"2026-12-25T06:38:25.680Z","endedAt":"2026-12-25T06:08:51.578Z","wrapUp":"budget","awaiting":[]}}
+2026-12-25T06:08:51.904Z trace: /data/projects/default_project/agents/default_agent/traces/2026-12-25/session-2026-12-25-06-08-25-6bb6089b_001.jsonl

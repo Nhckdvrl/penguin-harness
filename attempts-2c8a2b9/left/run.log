@@ -1,0 +1,6 @@
+2026-12-25T05:53:34Z run left: candidate A takes 150 s
+2026-12-25T05:53:34Z run left (left): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-25T05:53:40Z run left: server up=1
+2026-12-25T05:53:52Z run left: isolation check written
+2026-12-25T05:56:55Z run left: drive exit=0
+2026-12-25T05:57:27Z run left: done

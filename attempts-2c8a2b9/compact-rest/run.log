@@ -1,0 +1,7 @@
+2026-12-25T06:40:34Z run compact-rest: candidate A takes 300 s
+2026-12-25T06:40:34Z run compact-rest (compact-rest): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-25T06:40:40Z run compact-rest: server up=1
+2026-12-25T06:40:40Z run compact-rest: 292: max_session_turns: 6
+2026-12-25T06:40:52Z run compact-rest: isolation check written
+2026-12-25T06:49:32Z run compact-rest: drive exit=0
+2026-12-25T06:50:04Z run compact-rest: done

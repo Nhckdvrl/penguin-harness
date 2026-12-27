@@ -1,0 +1,6 @@
+2026-12-24T20:10:45Z run schedule2: candidate A takes 420 s (changed)
+2026-12-24T20:10:45Z run schedule2 (schedule): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T20:10:51Z run schedule2: server up=1
+2026-12-24T20:11:04Z run schedule2: isolation check written
+2026-12-24T20:20:30Z run schedule2: drive exit=0
+2026-12-24T20:21:01Z run schedule2: done

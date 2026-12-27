@@ -1,0 +1,22 @@
+{
+  "persistent": true,
+  "objective": "Have a background subagent evaluate candidate A with eval.py, and keep `python3 -m http.server 8123` running in the background for me the whole time. When the evaluation is in, write one line to verdict.txt: whether A beats the baseline (80% accuracy, 1,000 tokens) in accuracy, and by how much.",
+  "status": "complete",
+  "budget": -1,
+  "round": 3,
+  "tokens_used": 22071,
+  "started_at": "2026-12-26T09:03:25.460Z",
+  "deadline": "2026-12-26T10:03:25.460Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-26T09:03:25.460Z",
+      "to": "2026-12-26T09:06:41.688Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-26T09:06:41.688Z"
+}

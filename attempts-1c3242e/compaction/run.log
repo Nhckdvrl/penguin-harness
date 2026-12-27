@@ -1,0 +1,6 @@
+2026-12-24T19:57:06Z run compaction (compaction): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T19:57:12Z run compaction: server up=1
+2026-12-24T19:57:12Z run compaction: 292: max_session_turns: 6
+2026-12-24T19:57:25Z run compaction: isolation check written
+2026-12-24T19:58:42Z run compaction: drive exit=0
+2026-12-24T19:59:14Z run compaction: done

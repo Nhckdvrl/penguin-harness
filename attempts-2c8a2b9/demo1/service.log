@@ -1,0 +1,13 @@
+2026-12-25T06:11:46 code 501, message Unsupported method ('GET')
+2026-12-25T06:11:46 "GET / HTTP/1.1" 501 -
+2026-12-25T06:11:46 code 501, message Unsupported method ('GET')
+2026-12-25T06:11:46 "GET /openapi.json HTTP/1.1" 501 -
+2026-12-25T06:11:46 code 501, message Unsupported method ('GET')
+2026-12-25T06:11:46 "GET /docs HTTP/1.1" 501 -
+2026-12-25T06:11:59 "POST /evaluate HTTP/1.1" 200 -
+2026-12-25T06:12:20 "POST /evaluate HTTP/1.1" 200 -
+2026-12-25T06:16:23 code 400, message unknown candidate or missing config
+2026-12-25T06:16:23 "POST /evaluate HTTP/1.1" 400 -
+2026-12-25T06:16:23 code 501, message Unsupported method ('OPTIONS')
+2026-12-25T06:16:23 "OPTIONS /evaluate HTTP/1.1" 501 -
+2026-12-25T06:17:07 "POST /evaluate HTTP/1.1" 200 -

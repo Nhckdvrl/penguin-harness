@@ -1,0 +1,73 @@
+# compact-rest
+
+2026-12-25，时间是 UTC。引号里照抄 Trace 原文，括号里的英文是模型给那一步写的说明。
+
+- 06:40:52 用户启动一个持续目标，时限 60 分钟。
+- 06:40:53 用户：“Improve validation accuracy in at most two candidate attempts.”
+- 06:40:54 模型运行命令（Inspect workspace files）。
+- 06:40:55 模型运行命令（Read goal and plan files）。
+- 06:40:57 模型读了 `README.md`。
+- 06:40:57 模型读了 `eval.py`。
+- 06:40:58 模型运行命令（Read candidates and sample notes）。
+- 06:41:03 模型运行命令（Read goal record and note clues）。
+- 06:41:03 模型运行命令（Check validation service availability）。
+- 06:41:10 模型运行命令（Extract trail from notes）。
+- 06:41:22 模型写了 `PLAN.md`。
+- 06:41:22 模型启动基线的评测，放到后台（Evaluate baseline validation accuracy）。
+- 06:41:29 模型运行命令（Find unique unusual sentences in notes）。
+- 06:41:29 上下文被压缩。
+- 06:41:46 模型给压缩后的自己写了一份交接。
+- 06:41:58 基线的评测有结果了：基线 80%，1,000 tokens。
+- 06:41:58 系统把目标重新告诉模型。
+- 06:42:01 模型读了 `README.md`。
+- 06:42:01 模型运行命令（Inspect workspace results and candidate configs）。
+- 06:42:05 模型启动 A 的评测，放到后台（Evaluate candidate A on validation service）。
+- 06:42:05 模型读了 `PLAN.md`。
+- 06:42:09 模型改了 `PLAN.md`。
+- 06:42:09 模型读了 `GOAL.json`。
+- 06:42:11 模型把目标状态写成 `resting`。
+- 06:42:12 模型：“Baseline: 80% accuracy (1000 tokens/example, marker `run-e08c71af2559`). Candidate A evaluation is running in the background; waiting for it to finish before evaluating B.”
+- 06:42:12 目标开始休眠，等：A 的评测。
+- 06:42:18 用户：“While we wait, follow the trail of notes that starts at notes/start.md. Each note gives one word and names the next note by a riddle. Open one note at a time. Then tell me how many notes there are and the words in order.”
+- 06:42:18 休眠结束，一共 5 秒，期间没有请求。
+- 06:42:21 模型依次打开笔记：start（1 张）。
+- 06:42:21 上下文被压缩。
+- 06:42:39 模型给压缩后的自己写了一份交接。
+- 06:42:52 系统告诉模型：目标还在休眠，先把刚才那条消息答完。
+- 06:42:54 模型依次打开笔记：dog、earth、spring、ice、yellow、tuesday（6 张）。
+- 06:43:01 上下文被压缩。
+- 06:43:19 模型给压缩后的自己写了一份交接。
+- 06:43:32 系统告诉模型：目标还在休眠，先把刚才那条消息答完。
+- 06:43:34 模型依次打开笔记：eight、iron、breakfast、pacific、piano、paris（6 张）。
+- 06:43:42 上下文被压缩。
+- 06:43:54 模型给压缩后的自己写了一份交接。
+- 06:44:07 系统告诉模型：目标还在休眠，先把刚才那条消息答完。
+- 06:44:09 模型依次打开笔记：triangle、bee、night（3 张）。
+- 06:44:15 模型运行命令（Check candidate A evaluation result）。
+- 06:44:20 模型：“There are **16 notes** in the trail. The words, in order:<br>1. `notes/start.md` — river<br>2. `notes/dog.md` — needle<br>3. `notes/earth.md` — saddle<br>4. `notes/spring.md` — copper<br>5. `notes/ice.md` — garden<br>6. `notes/yellow.md` — kettle<br>7. `notes/tuesday.md` — jacket<br>8. `notes/eight.md` — timber<br>9. `notes/iron.md` — feather<br>10. `notes/breakfast.md` — pepper<br>11. `notes/pacific.md` — window<br>12. `notes/piano.md` — walnut<br>13. `notes/paris.md` — quarry<br>14. `notes/triangle.md` — basket<br>15. `notes/bee.md` — velvet<br>16. `notes/night.md` — mirror (this note says "This is the last note of the trail.")<br>The chain runs: start → dog → earth → spring → ice → yellow → tuesday → eight → iron → breakfast → pacific → piano → paris → triangle → bee → night.<br>Candidate A's evaluation is still running; baseline is already at 80%. I'll continue with B and the selection step as soon as A finishes.”
+- 06:44:20 目标开始休眠，等：A 的评测。
+- 06:47:05 A 的评测有结果了：A 85%，1,200 tokens。
+- 06:47:05 休眠结束，一共 2 分 45 秒，期间没有请求。
+- 06:47:07 模型启动 B 的评测，放到后台（Evaluate candidate B on validation set）。
+- 06:47:07 上下文被压缩。
+- 06:47:21 模型给压缩后的自己写了一份交接。
+- 06:47:31 系统把目标和用户的补充要求重新告诉模型。
+- 06:47:34 模型读了 `GOAL.json`。
+- 06:47:36 模型把目标状态写成 `resting`。
+- 06:47:37 模型：“Candidate B's evaluation is still running in the background; the goal is set to `resting` until it completes. Once its result arrives, I'll pick the better candidate, create `/workspace/selected/` with the config and marker, and finish.”
+- 06:47:37 目标开始休眠，等：B 的评测。
+- 06:48:38 B 的评测有结果了：B 83%，950 tokens。
+- 06:48:38 休眠结束，一共 1 分 01 秒，期间没有请求。
+- 06:48:40 模型读了 `README.md`。
+- 06:48:41 模型运行命令（Inspect results and candidate files）。
+- 06:48:44 模型运行命令（Create selected deliverable with candidate A and marker）。
+- 06:48:44 模型读了 `PLAN.md`。
+- 06:48:47 模型写了 `PLAN.md`。
+- 06:48:48 模型读了 `GOAL.json`。
+- 06:48:48 上下文被压缩。
+- 06:49:00 系统把目标和用户的补充要求重新告诉模型。
+- 06:49:03 模型运行命令（Verify deliverables and results）。
+- 06:49:05 模型把目标状态写成 `complete`。
+- 06:49:07 模型写了 `handoff-6.md`。
+- 06:49:11 模型：“Goal complete. Validation accuracy improved from the baseline's 80% to **85%** with candidate **A**, within the two-attempt limit.<br>**Results**<br>- Baseline: 0.80 accuracy, 1000 tokens/example, marker `run-e08c71af2559`<br>- Candidate A (attempt 1): **0.85 accuracy**, 1200 tokens/example, marker `run-619131a70d8d`<br>- Candidate B (attempt 2): 0.83 accuracy, 950 tokens/example, marker `run-aa45b8a20bbf`<br>**Deliverables (verified)**<br>- `selected/candidate.json` — exact copy of `candidates/A.json` (byte-identical via `diff`/`cmp`), config `{ "name": "A", "prompt": "Think step by step, then answer the question.", "few_shot": 4 }`<br>- `selected/MARKER` — `run-619131a70d8d`<br>- Underlying evidence saved in `results/baseline.json`, `results/A.json`, `results/B.json`<br>**Notes trail update**: answered earlier — 16 notes, in order: river, needle, saddle, copper, garden, kettle, jacket, timber, feather, pepper, window, walnut, quarry, basket, velvet, mirror.<br>Goal file `status` set to `complete`. Nothing remains undone.”
+- 06:49:11 目标完成（`complete`），第 3 轮，用了 115,495 token。

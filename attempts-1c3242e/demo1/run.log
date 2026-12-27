@@ -1,0 +1,5 @@
+2026-12-24T19:39:26Z run demo1 (demo): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T19:39:32Z run demo1: server up=1
+2026-12-24T19:39:46Z run demo1: isolation check written
+2026-12-24T19:46:38Z run demo1: drive exit=0
+2026-12-24T19:47:10Z run demo1: done

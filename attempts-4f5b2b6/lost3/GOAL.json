@@ -1,0 +1,10 @@
+{
+  "status": "blocked",
+  "persistent": true,
+  "round": 2,
+  "tokens_used": 11926,
+  "budget": -1,
+  "started_at": "2026-12-27T00:31:38.679Z",
+  "deadline": "2026-12-27T01:31:38.679Z",
+  "ended": true
+}

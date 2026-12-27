@@ -1,0 +1,6 @@
+2026-12-27T00:31:20Z run lost3: candidate A takes 150 s
+2026-12-27T00:31:20Z run lost3 (lost): head 4f5b2b6978981f41ff195e2dbbf143234dcc1ee0 dirty=0
+2026-12-27T00:31:27Z run lost3: server up=1
+2026-12-27T00:31:37Z run lost3: isolation check written
+2026-12-27T00:34:16Z run lost3: drive exit=0
+2026-12-27T00:34:49Z run lost3: done

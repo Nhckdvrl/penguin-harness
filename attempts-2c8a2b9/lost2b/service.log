@@ -1,0 +1,25 @@
+2026-12-26T09:03:36 "POST /evaluate HTTP/1.1" 200 -
+2026-12-26T09:03:58 code 501, message Unsupported method ('GET')
+2026-12-26T09:03:58 "GET / HTTP/1.1" 501 -
+2026-12-26T09:04:02 "POST /evaluate HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('<container-ip>', 38950)
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.11/socketserver.py", line 691, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/local/lib/python3.11/socketserver.py", line 361, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/usr/local/lib/python3.11/socketserver.py", line 755, in __init__
+    self.handle()
+  File "/usr/local/lib/python3.11/http/server.py", line 440, in handle
+    self.handle_one_request()
+  File "/usr/local/lib/python3.11/http/server.py", line 428, in handle_one_request
+    method()
+  File "/evaluator/service.py", line 51, in do_POST
+    line(f"  ... {done}s elapsed")
+  File "/evaluator/service.py", line 45, in line
+    self.wfile.write((text + "\n").encode())
+  File "/usr/local/lib/python3.11/socketserver.py", line 834, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------

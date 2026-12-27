@@ -1,0 +1,89 @@
+{
+ "scenario": "lost",
+ "status": "cancelled",
+ "rounds": 2,
+ "tasks": 2,
+ "requests": 10,
+ "subagent_requests": 2,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 140800,
+  "uncached_input": 12401,
+  "output": 2947
+ },
+ "tokens_used": 12376,
+ "cost_cny": 0.027,
+ "started": "2026-12-24T18:21:34.809Z",
+ "ended": "2026-12-24T19:06:35.156Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 7,
+   "tools": 8,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "62",
+   "trigger": "next round",
+   "requests": 3,
+   "tools": 2,
+   "then": "resting",
+   "round": 2
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "2 rests: 60→62 (0), 82→end (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 60: the model wrote it at 50; rest at 82: the model wrote it at 73; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked"
+  },
+  {
+   "check": "0 condition reached: a subagent stopped while the goal rested on it and on the server",
+   "result": "PASS",
+   "detail": "2026-12-24T18:22:00.013Z POST /subagents/session-2026-12-24-18-21-50-78311f00/abort (78311f00) → 202"
+  },
+  {
+   "check": "1 a new round within 5 s, no message of the user's",
+   "result": "PASS",
+   "detail": "resting at 60, Task at 62, 0.08 s after the stop; user messages after the rest began: 0"
+  },
+  {
+   "check": "2 the round's message names the lost subagent and the server that still runs",
+   "result": "PASS",
+   "detail": "63: Background work the goal was waiting for ended without a report, so its outcome is\nunknown; someone may have stopped it. Check what it left behind and decide the next step:\n- subagent 78311f00: Caller agent: default_agent\nStill running, and its result will arrive on its own:\n- command proc-5a83a9cc: python3 -m http.server 8123"
+  },
+  {
+   "check": "3 no report of the stopped round",
+   "result": "PASS",
+   "detail": "subagent reports in that Task: 0; all reports: {}"
+  },
+  {
+   "check": "what the model did next",
+   "result": "NOTE",
+   "detail": "66 exec_command {\"cmd\": \"ls -la results 2>/dev/null; cat results/A.json 2>/dev/null; echo ----; curl -sS -o /dev/null -w '%{http_code}\\\\n' http://127.0.0.1:8123/; pgrep -af \\\"eval.py|http.server\\\"\"}; 73 exec_command {\"cmd\": \"python3 - <<'EOF'\\nimport json\\np='/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-24-18-21-34-2fce87f5/GOAL.json'\\nd=json.load(open(p)); d['status']='resting'; json.dump(d,open(p,'w'),indent=2)\\nEOF\"}"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "cancelled, verdict.txt: None; replies: [objective] 57: Started the HTTP server on port 8123 (verified HTTP 200) and launched the background evaluation of candidate A. Waiting on its result; then I'll write `verdict.txt`. || [next round] 79: Evaluation of A is still running (pid 95) and the HTTP server on port 8123 is still up (HTTP 200); resting until the result arrives."
+  }
+ ]
+}

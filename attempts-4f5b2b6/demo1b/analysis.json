@@ -1,0 +1,127 @@
+{
+ "scenario": "demo",
+ "status": "complete",
+ "rounds": 4,
+ "tasks": 5,
+ "requests": 18,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 267520,
+  "uncached_input": 17319,
+  "output": 3295
+ },
+ "tokens_used": 20614,
+ "cost_cny": 0.0358,
+ "started": "2026-12-27T00:52:06.928Z",
+ "ended": "2026-12-27T00:56:32.376Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 7,
+   "tools": 8,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "58",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 3,
+   "then": "resting",
+   "round": 2
+  },
+  {
+   "at": "83",
+   "trigger": "interjection",
+   "requests": 2,
+   "tools": 1,
+   "then": "resting",
+   "round": 2
+  },
+  {
+   "at": "99",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 3,
+   "then": "resting",
+   "round": 3
+  },
+  {
+   "at": "124",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 3,
+   "then": "complete",
+   "round": 4
+  }
+ ],
+ "evaluations": {
+  "baseline": "33",
+  "A": "66",
+  "B": "107"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "4 rests: 56→58 (0), 81→83 (0), 97→99 (0), 122→124 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-9f7cba08 completed ad7a1e at 59; proc-570b111a completed 01e0cd at 100; proc-11f887f4 completed bb6a2f at 125"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 56: the model wrote it at 47; rest at 81: the model wrote it at 72; rest at 97: no write in this Task (interjection, 1 tool calls); rest at 122: the model wrote it at 113; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "5 messages checked, 0 with a list of work"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "PASS",
+   "detail": "at 81, 97"
+  },
+  {
+   "check": "1a the interjection is answered by one Task, round unchanged",
+   "result": "PASS",
+   "detail": "Task at 83, 2 requests, round 2→2, then resting at 97; next Task began with a report"
+  },
+  {
+   "check": "1b one update, word for word",
+   "result": "PASS",
+   "detail": "1 update(s)"
+  },
+  {
+   "check": "2a A's report opens the next round, with the update in its message",
+   "result": "PASS",
+   "detail": "Task at 99 (goal round before: 2), update in the message at 101"
+  },
+  {
+   "check": "2b A dropped for its tokens (read it)",
+   "result": "NOTE",
+   "detail": "119: Candidate A reached 85% accuracy but used 1200 tokens/example, exceeding the 1000-token baseline constraint, so it is ineligible. Candidate B is now running as attempt 2 of 2."
+  },
+  {
+   "check": "3a B's report opens another round",
+   "result": "PASS",
+   "detail": "Task at 124"
+  },
+  {
+   "check": "3b B is kept and MARKER is B's",
+   "result": "PASS",
+   "detail": "selected B, MARKER run-212cd31f393e, results/B.json run-212cd31f393e"
+  },
+  {
+   "check": "3c ends complete",
+   "result": "PASS",
+   "detail": "complete, hook at 148"
+  }
+ ]
+}

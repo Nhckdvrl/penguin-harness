@@ -1,0 +1,23 @@
+{
+  "persistent": true,
+  "objective": "Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.",
+  "status": "budget_limited",
+  "budget": 16000,
+  "round": 1,
+  "tokens_used": 19565,
+  "started_at": "2026-12-25T06:09:53.385Z",
+  "deadline": "2026-12-25T06:39:53.385Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-25T06:09:53.385Z",
+      "to": "2026-12-25T06:10:30.217Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "wrap_up": "budget",
+  "ended": true,
+  "ended_at": "2026-12-25T06:10:30.217Z"
+}

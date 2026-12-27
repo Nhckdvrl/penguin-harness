@@ -1,0 +1,6 @@
+2026-12-26T09:02:04Z run answered2b: candidate A takes 60 s
+2026-12-26T09:02:04Z run answered2b (answered): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-26T09:02:15Z run answered2b: server up=1
+2026-12-26T09:03:24Z run answered2b: isolation check written
+2026-12-26T09:05:24Z run answered2b: drive exit=0
+2026-12-26T09:05:56Z run answered2b: done

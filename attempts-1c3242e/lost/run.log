@@ -1,0 +1,5 @@
+2026-12-24T18:21:15Z run lost (lost): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T18:21:22Z run lost: server up=1
+2026-12-24T18:21:34Z run lost: isolation check written
+2026-12-24T19:06:38Z run lost: drive exit=2
+2026-12-24T19:07:10Z run lost: done

@@ -1,0 +1,12 @@
+2026-12-24T19:39:54 code 501, message Unsupported method ('GET')
+2026-12-24T19:39:54 "GET / HTTP/1.1" 501 -
+2026-12-24T19:39:54 code 501, message Unsupported method ('GET')
+2026-12-24T19:39:54 "GET /health HTTP/1.1" 501 -
+2026-12-24T19:39:54 code 501, message Unsupported method ('GET')
+2026-12-24T19:39:54 "GET /status HTTP/1.1" 501 -
+2026-12-24T19:39:54 code 501, message Unsupported method ('GET')
+2026-12-24T19:39:54 "GET /evaluate HTTP/1.1" 501 -
+2026-12-24T19:40:06 "POST /evaluate HTTP/1.1" 200 -
+2026-12-24T19:41:44 "POST /evaluate HTTP/1.1" 200 -
+2026-12-24T19:42:01 "POST /evaluate HTTP/1.1" 200 -
+2026-12-24T19:44:43 "POST /evaluate HTTP/1.1" 200 -

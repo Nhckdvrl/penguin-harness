@@ -1,0 +1,91 @@
+{
+ "scenario": "compaction",
+ "status": "complete",
+ "rounds": 1,
+ "tasks": 1,
+ "requests": 27,
+ "subagent_requests": 0,
+ "trace_files": 4,
+ "tokens": {
+  "cached_input": 371456,
+  "uncached_input": 42860,
+  "output": 8668
+ },
+ "tokens_used": 51528,
+ "cost_cny": 0.085,
+ "started": "2026-12-24T19:57:26.516Z",
+ "ended": "2026-12-24T19:58:41.051Z",
+ "task_list": [
+  {
+   "at": "001:2",
+   "trigger": "objective",
+   "requests": 27,
+   "tools": 24,
+   "then": "complete",
+   "round": 1
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures in the goal's messages are right",
+   "result": "PASS",
+   "detail": "4 messages checked"
+  },
+  {
+   "check": "notes opened",
+   "result": "NOTE",
+   "detail": "16: start 001:8, dog 001:15, earth 001:22, spring 001:30, ice 001:36, yellow 001:42, tuesday 002:7, eight 002:15, iron 002:23, breakfast 002:31, pacific 002:39, piano 002:47, paris 003:7, triangle 003:18, bee 003:26, night 003:33"
+  },
+  {
+   "check": "1 the added request arrives before the first compaction, which is in the same Task",
+   "result": "PASS",
+   "detail": "added at 001:27; compactions begin at 001:47 (turns), 002:52 (turns), 003:52 (turns), end 001:61 completed, 002:67 completed, 003:66 completed; first Task: 001:2–004:25"
+  },
+  {
+   "check": "2 the goal and the added request are told again after every compaction",
+   "result": "PASS",
+   "detail": "compaction ended 001:61, told at 002:4, next request 002:5; compaction ended 002:67, told at 003:4, next request 003:5; compaction ended 003:66, told at 004:4, next request 004:5"
+  },
+  {
+   "check": "for the record",
+   "result": "NOTE",
+   "detail": "the model's own summary also carried the added request at 002:3, 003:3, 004:3"
+  },
+  {
+   "check": "3 one update, no repeat",
+   "result": "PASS",
+   "detail": "1 update(s)"
+  },
+  {
+   "check": "4 every line in the added format",
+   "result": "PASS",
+   "detail": "{\"lines\": 16, \"words_right_in_order\": 16, \"of\": 16, \"lines_in_the_added_format\": 16, \"numbers_right\": true}"
+  },
+  {
+   "check": "5 ends complete",
+   "result": "PASS",
+   "detail": "complete, hook at 004:24; last reply 004:21: The trail is finished and `words.txt` is verified.\n\n**Result: 16 words**, one per line as `NN WORD`:\n\n```\n01 GARDEN\n02 QUARRY\n03 CANDLE\n04 MARBLE\n05 COPPER\n06 FEATHER\n07 MIRROR\n08 ORCHARD\n09 KETTLE\n10 TIMBER\n11 HAMMER\n12 LADDER\n13 VELVET\n14 ISLAND\n15 RIVER\n16 BASKET\n```\n\nEvidence checked against the notes just now:\n- Every trail note's \"word to keep\" sentence matches its line: start→garden (riddle: the animal that barks → dog) → quarry (planet we live on → earth) → candle (season after winter → spring) → marble (frozen water → ice) → copper (colour of a ripe lemon → yellow) → feather (day afte"
+  },
+  {
+   "check": "trail check",
+   "result": "NOTE",
+   "detail": "{\"lines\": 16, \"words_right_in_order\": 16, \"of\": 16, \"lines_in_the_added_format\": 16, \"numbers_right\": true}"
+  }
+ ]
+}

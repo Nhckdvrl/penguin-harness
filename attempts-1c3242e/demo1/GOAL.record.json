@@ -1,0 +1,27 @@
+{
+  "persistent": true,
+  "objective": "Improve validation accuracy in at most two candidate attempts.",
+  "status": "complete",
+  "budget": -1,
+  "round": 3,
+  "tokens_used": 36738,
+  "started_at": "2026-12-24T19:39:47.439Z",
+  "deadline": "2026-12-24T20:39:47.439Z",
+  "updates": [
+    {
+      "at": "2026-12-24T19:42:37.873Z",
+      "text": "How is it going? Also add a constraint: the candidate must use no more tokens than the baseline."
+    }
+  ],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-24T19:39:47.439Z",
+      "to": "2026-12-24T19:46:36.136Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-24T19:46:36.136Z"
+}

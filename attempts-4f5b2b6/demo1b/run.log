@@ -1,0 +1,6 @@
+2026-12-27T00:51:48Z run demo1b: candidate A takes 150 s
+2026-12-27T00:51:48Z run demo1b (demo): head 4f5b2b6978981f41ff195e2dbbf143234dcc1ee0 dirty=0
+2026-12-27T00:51:55Z run demo1b: server up=1
+2026-12-27T00:52:05Z run demo1b: isolation check written
+2026-12-27T00:56:35Z run demo1b: drive exit=0
+2026-12-27T00:57:08Z run demo1b: done

@@ -1,0 +1,6 @@
+2026-12-24T20:21:12Z run deadline2: candidate A takes 300 s, time limit 240 s (changed)
+2026-12-24T20:21:12Z run deadline2 (deadline): head 1c3242e73ce2d27497c00d8bc9dbfa9667b6297c dirty=0
+2026-12-24T20:21:18Z run deadline2: server up=1
+2026-12-24T20:21:31Z run deadline2: isolation check written
+2026-12-24T20:29:15Z run deadline2: drive exit=0
+2026-12-24T20:29:47Z run deadline2: done

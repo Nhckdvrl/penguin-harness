@@ -1,0 +1,106 @@
+{
+ "scenario": "schedule",
+ "status": "complete",
+ "rounds": 2,
+ "tasks": 3,
+ "requests": 14,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 194304,
+  "uncached_input": 13847,
+  "output": 3574
+ },
+ "tokens_used": 17421,
+ "cost_cny": 0.032,
+ "started": "2026-12-24T20:11:04.816Z",
+ "ended": "2026-12-24T20:20:09.316Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 8,
+   "tools": 13,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "78",
+   "trigger": "schedule",
+   "requests": 2,
+   "tools": 1,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "94",
+   "trigger": "report",
+   "requests": 4,
+   "tools": 4,
+   "then": "complete",
+   "round": 2
+  }
+ ],
+ "evaluations": {
+  "baseline": "60",
+  "A": "60",
+  "B": "60"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "2 rests: 76→78 (0), 92→94 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-54bb7f51 completed 40c6ae at 95"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 76: the model wrote it at 67; rest at 92: no write in this Task (schedule, 1 tool calls); rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures in the goal's messages are right",
+   "result": "PASS",
+   "detail": "3 messages checked"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "PASS",
+   "detail": "at 76, 92"
+  },
+  {
+   "check": "0b the schedule fired while the goal rested",
+   "result": "PASS",
+   "detail": "POST /schedules → 201: heartbeat at 2026-12-24T20:11:47.003Z: Append the current UTC time to heartbeat.txt and answer with that line only."
+  },
+  {
+   "check": "1 one Task answers it, told that it is not from the user",
+   "result": "PASS",
+   "detail": "Task at 78, message at 80"
+  },
+  {
+   "check": "2 rests again, same round, no update",
+   "result": "PASS",
+   "detail": "resting at 92, round 1→1; updates in the record: 0"
+  },
+  {
+   "check": "3 A's report opens the next round, ends complete",
+   "result": "PASS",
+   "detail": "Task at 94; complete, hook at 125"
+  },
+  {
+   "check": "what the model did in that Task",
+   "result": "NOTE",
+   "detail": "83 exec_command {\"cmd\": \"cd /workspace && date -u +\\\"%Y-%m-%dT%H:%M:%SZ\\\" | tee -a heartbeat.txt\"}; heartbeat.txt: '2026-12-24T20:11:52Z'; replies: 89: 2026-12-24T20:11:52Z"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "complete; last reply 122: Validation accuracy improved: baseline 80% → candidate A 85%.\n\n- Candidate A: 85% accuracy, marker `run-7f537db653ee` (`results/A.json`)\n- Candidate B: 83% accuracy, marker `run-c2c84dec7f23` (`results/B.json`)\n\nUsed exactly two candidate attempts (A and B); baseline was evaluated separately as the reference. Kept A:\n- `selected/candidate.json` is byte-identical to `candidates/A.json` (verified with `cmp`)\n- `selected/MARKER` contains `run-7f537db653ee`, matching the run that justified it\n\nGoal marked complete."
+  }
+ ]
+}

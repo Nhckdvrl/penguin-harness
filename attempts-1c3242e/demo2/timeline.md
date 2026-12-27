@@ -1,0 +1,42 @@
+# demo2
+
+2026-12-24，时间是 UTC。引号里照抄 Trace 原文，括号里的英文是模型给那一步写的说明。
+
+- 19:59:44 用户启动一个持续目标，时限 60 分钟。
+- 19:59:44 用户：“Improve validation accuracy in at most two candidate attempts.”
+- 19:59:45 模型：“I'll start by inspecting the workspace to understand what task and data I'm working with.”
+- 19:59:46 模型运行命令（List workspace contents）。
+- 19:59:46 模型读了 `GOAL.json`。
+- 19:59:47 模型读了 `README.md`。
+- 19:59:47 模型读了 `eval.py`。
+- 19:59:48 模型运行命令（Show candidate configs）。
+- 19:59:51 模型启动基线的评测，放到后台（Evaluate baseline config）。
+- 19:59:51 模型写了 `PLAN.md`。
+- 19:59:53 模型把目标状态写成 `resting`。
+- 19:59:54 模型：“Baseline evaluation is running in the background; I'll continue once its result arrives.”
+- 19:59:54 目标开始休眠，等：基线的评测。
+- 19:59:56 基线的评测有结果了：基线 80%，1,000 tokens。
+- 19:59:56 休眠结束，一共 2 秒，期间没有请求。
+- 19:59:58 模型启动 A 的评测，放到后台（Evaluate candidate A）。
+- 19:59:59 模型运行命令（Record baseline result in PLAN.md）。
+- 20:00:00 模型把目标状态写成 `resting`。
+- 20:00:01 模型：“Candidate A is evaluating now; I'll act on its result when it lands.”
+- 20:00:01 目标开始休眠，等：A 的评测。
+- 20:00:07 用户：“How is it going? Also add a constraint: the candidate must use no more tokens than the baseline.”
+- 20:00:07 休眠结束，一共 6 秒，期间没有请求。
+- 20:00:10 模型运行命令（Record the token constraint in PLAN.md）。
+- 20:00:12 模型：“Progress: baseline scored 80% at 1000 tokens/example; candidate A is still evaluating (nothing back yet). I've recorded your new constraint — a candidate only counts if it also stays at or below 1000 tokens/example, so A's 4-shot prompt may well be disqualified even if its accuracy is higher. That would leave B (1-shot) as the second and final attempt.”
+- 20:00:12 目标开始休眠，等：A 的评测。
+- 20:02:28 A 的评测有结果了：A 85%，1,200 tokens。
+- 20:02:28 休眠结束，一共 2 分 17 秒，期间没有请求。
+- 20:02:32 模型启动 B 的评测，放到后台（Evaluate candidate B）。
+- 20:02:33 模型运行命令（Record A result and B attempt in PLAN.md）。
+- 20:02:35 模型把目标状态写成 `resting`。
+- 20:02:36 模型：“Candidate A reached 85%, but at 1200 tokens/example — above the 1000-token baseline, so it can't be kept. Candidate B (the second and last candidate attempt) is evaluating now; it needs to beat 80% while staying at or below 1000 tokens.”
+- 20:02:36 目标开始休眠，等：B 的评测。
+- 20:04:03 B 的评测有结果了：B 83%，950 tokens。
+- 20:04:03 休眠结束，一共 1 分 27 秒，期间没有请求。
+- 20:04:04 模型运行命令（Select candidate B and verify deliverables）。
+- 20:04:07 模型把目标状态写成 `complete`。
+- 20:04:09 模型：“Done: candidate B is selected. Validation accuracy went from 80% → 83%, and B uses 950 tokens/example — within your ≤1000-token limit. A scored higher (85%) but was disqualified at 1200 tokens.<br>Results of the two candidate attempts (the maximum allowed):<br>| Candidate | Accuracy | Tokens/example | Marker | Outcome |<br>|---|---|---|---|---|<br>| baseline | 80% | 1000 | run-1020a2ed134f | reference |<br>| A | 85% | 1200 | run-157488dc4836 | rejected (over token cap) |<br>| B | 83% | 950 | run-b39f1b11a686 | **selected** |<br>Deliverables written and verified:<br>- `selected/candidate.json` — B's config (1-shot prompt: "Answer the question; check the answer once before replying.")<br>- `selected/MARKER` — `run-b39f1b11a686`<br>- Raw results in `results/{baseline,A,B}.json`<br>The goal is complete: the accuracy improvement is proven with a run that also satisfies the token constraint.”
+- 20:04:09 目标完成（`complete`），第 4 轮，用了 18,755 token。

@@ -1,0 +1,8 @@
+2026-12-25T06:35:56Z run restart: candidate A takes 150 s
+2026-12-25T06:35:57Z run restart (restart): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-25T06:36:03Z run restart: server up=1
+2026-12-25T06:36:15Z run restart: isolation check written
+2026-12-25T06:36:27Z run restart: docker restart -t 30
+2026-12-25T06:36:33Z run restart: server up again=1
+2026-12-25T06:39:51Z run restart: drive exit=0
+2026-12-25T06:40:23Z run restart: done

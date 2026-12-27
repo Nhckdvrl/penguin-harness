@@ -1,0 +1,46 @@
+# compaction
+
+2026-12-24，时间是 UTC。引号里照抄 Trace 原文，括号里的英文是模型给那一步写的说明。
+
+- 19:57:26 用户启动一个持续目标，时限 30 分钟。
+- 19:57:26 用户：“Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.”
+- 19:57:27 模型：“I'll start by reading the first note.”
+- 19:57:27 模型依次打开笔记：start、dog、earth（3 张）。
+- 19:57:30 用户（插话）：“One more thing: write each word in upper case with its two-digit position in front, like `07 RIVER`.”
+- 19:57:31 模型依次打开笔记：spring、ice、yellow（3 张）。
+- 19:57:33 上下文被压缩。
+- 19:57:40 模型给压缩后的自己写了一份交接。
+- 19:57:45 系统把目标和用户的补充要求重新告诉模型。
+- 19:57:46 模型：“I'll continue the trail from where it left off by opening the next note.”
+- 19:57:46 模型依次打开笔记：tuesday（1 张）。
+- 19:57:47 模型：“Word is `mirror`; next note is `eight.md`.”
+- 19:57:47 模型依次打开笔记：eight（1 张）。
+- 19:57:48 模型：“`orchard`; next note: `iron.md` (Fe).”
+- 19:57:48 模型依次打开笔记：iron（1 张）。
+- 19:57:50 模型：“`kettle`; next note: `breakfast.md` (first meal of the day).”
+- 19:57:50 模型依次打开笔记：breakfast（1 张）。
+- 19:57:51 模型：“`timber`; next note: `pacific.md` (largest ocean).”
+- 19:57:51 模型依次打开笔记：pacific（1 张）。
+- 19:58:00 模型：“`hammer`; next note: `piano.md` (88 keys).”
+- 19:58:00 模型依次打开笔记：piano（1 张）。
+- 19:58:00 上下文被压缩。
+- 19:58:06 模型给压缩后的自己写了一份交接。
+- 19:58:13 系统把目标和用户的补充要求重新告诉模型。
+- 19:58:14 模型：“I'll continue the trail at the next note the last riddle named.”
+- 19:58:14 模型依次打开笔记：paris（1 张）。
+- 19:58:14 模型读了 `trail-progress-v2.md`。
+- 19:58:15 模型：“`paris.md` gives **velvet** and points to "the shape with three sides" → `triangle.md`.”
+- 19:58:15 模型依次打开笔记：triangle（1 张）。
+- 19:58:17 模型：“`triangle.md` → **island**; next: "the insect that makes honey" → `bee.md`.”
+- 19:58:17 模型依次打开笔记：bee（1 张）。
+- 19:58:18 模型：“`bee.md` → **river**; next: "the opposite of day" → `night.md`.”
+- 19:58:18 模型依次打开笔记：night（1 张）。
+- 19:58:21 模型运行命令（Write words.txt and verify against the notes）。
+- 19:58:24 模型把目标状态写成 `complete`。
+- 19:58:24 上下文被压缩。
+- 19:58:28 模型给压缩后的自己写了一份交接。
+- 19:58:34 系统把目标和用户的补充要求重新告诉模型。
+- 19:58:36 模型运行命令（Verifying the deliverable and goal state）。
+- 19:58:38 模型运行命令（Checking each trail note's word and riddle for the chain）。
+- 19:58:40 模型：“The trail is finished and `words.txt` is verified.<br>**Result: 16 words**, one per line as `NN WORD`:<br>```<br>01 GARDEN<br>02 QUARRY<br>03 CANDLE<br>04 MARBLE<br>05 COPPER<br>06 FEATHER<br>07 MIRROR<br>08 ORCHARD<br>09 KETTLE<br>10 TIMBER<br>11 HAMMER<br>12 LADDER<br>13 VELVET<br>14 ISLAND<br>15 RIVER<br>16 BASKET<br>```<br>Evidence checked against the notes just now:<br>- Every trail note's "word to keep" sentence matches its line: start→garden (riddle: the animal that barks → dog) → quarry (planet we live on → earth) → candle (season after winter → spring) → marble (frozen water → ice) → copper (colour of a ripe lemon → yellow) → feather (day after Monday → tuesday) → mirror (spider's legs as a word → eight) → orchard (metal with symbol Fe → iron) → kettle (first meal of the day → breakfast) → timber (largest ocean → pacific) → hammer (instrument with 88 keys → piano) → ladder (capital of France → paris) → velvet (shape with three sides → triangle) → island (insect that makes honey → bee) → river (opposite of day → night) → basket.<br>- `notes/night.md` ends the trail ("last note of the trail"), and `wc -l < words.txt` = 16 with positions 01–16, no gaps or duplicates.<br>Deliverable: `words.txt`. Goal file is marked `complete`; nothing remains open.”
+- 19:58:41 目标完成（`complete`），第 1 轮，用了 51,528 token。

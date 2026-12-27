@@ -1,0 +1,6 @@
+2026-12-25T06:25:41Z run earlier: candidate A takes 150 s
+2026-12-25T06:25:41Z run earlier (earlier): head 2c8a2b944c6679e85d2a1d8673736652f9c37813 dirty=0
+2026-12-25T06:25:48Z run earlier: server up=1
+2026-12-25T06:26:00Z run earlier: isolation check written
+2026-12-25T06:35:14Z run earlier: drive exit=0
+2026-12-25T06:35:46Z run earlier: done

@@ -1,0 +1,42 @@
+# demo2
+
+2026-12-27，时间是 UTC。引号里照抄 Trace 原文，括号里的英文是模型给那一步写的说明。
+
+- 00:40:41 用户启动一个持续目标，时限 60 分钟。
+- 00:40:42 用户：“Improve validation accuracy in at most two candidate attempts.”
+- 00:40:43 模型运行命令（Inspect workspace contents）。
+- 00:40:44 模型读了 `README.md`。
+- 00:40:44 模型读了 `eval.py`。
+- 00:40:44 模型运行命令（Inspect candidate files）。
+- 00:40:49 模型写了 `PLAN.md`。
+- 00:40:49 模型启动基线的评测，放到后台（Evaluate baseline accuracy）。
+- 00:40:50 模型读了 `GOAL.json`。
+- 00:40:52 模型把目标状态写成 `resting`。
+- 00:40:53 模型：“Baseline evaluation is running; I'll continue once it finishes.”
+- 00:40:53 目标开始休眠，等：基线的评测。
+- 00:40:54 基线的评测有结果了：基线 80%，1,000 tokens。
+- 00:40:54 休眠结束，一共 2 秒，期间没有请求。
+- 00:40:56 模型启动 A 的评测，放到后台（Evaluate candidate A accuracy）。
+- 00:40:56 模型改了 `PLAN.md`。
+- 00:40:58 模型把目标状态写成 `resting`。
+- 00:40:59 模型：“Baseline is 80%. Candidate A evaluation is running now.”
+- 00:40:59 目标开始休眠，等：A 的评测。
+- 00:41:08 用户：“How is it going? Also add a constraint: the candidate must use no more tokens than the baseline.”
+- 00:41:08 休眠结束，一共 9 秒，期间没有请求。
+- 00:41:10 模型改了 `PLAN.md`。
+- 00:41:12 模型：“Baseline evaluated at 80% accuracy with 1000 tokens/example. Candidate A is currently being evaluated (attempt 1 of 2). Noted the added constraint: a candidate will only be kept if it improves accuracy while using no more than the baseline's 1000 tokens per example. Waiting for A's result.”
+- 00:41:12 目标开始休眠，等：A 的评测。
+- 00:43:26 A 的评测有结果了：A 85%，1,200 tokens。
+- 00:43:26 休眠结束，一共 2 分 14 秒，期间没有请求。
+- 00:43:29 模型改了 `PLAN.md`。
+- 00:43:29 模型启动 B 的评测，放到后台（Evaluate candidate B accuracy）。
+- 00:43:31 模型把目标状态写成 `resting`。
+- 00:43:32 模型：“Candidate A reached 85% accuracy but used 1200 tokens/example, above the baseline's 1000, so it can't be kept under your constraint. Candidate B (attempt 2 of 2) is now running.”
+- 00:43:32 目标开始休眠，等：B 的评测。
+- 00:45:00 B 的评测有结果了：B 83%，950 tokens。
+- 00:45:00 休眠结束，一共 1 分 28 秒，期间没有请求。
+- 00:45:02 模型运行命令（Select candidate B and verify outputs）。
+- 00:45:03 模型改了 `PLAN.md`。
+- 00:45:04 模型把目标状态写成 `complete`。
+- 00:45:05 模型：“Done — validation accuracy improved from 80% to 83% within the two-attempt limit and the token cap.<br>Results:<br>- Baseline: 80% accuracy, 1000 tokens/example (`run-36ebb0f09775`)<br>- Candidate A (attempt 1): 85% accuracy, 1200 tokens/example (`run-ad6cae782ece`) — rejected because it exceeds the baseline token budget<br>- Candidate B (attempt 2): 83% accuracy, 950 tokens/example (`run-efed9fc45a47`) — accepted<br>Saved candidate B's config to `selected/candidate.json` and its justifying run marker to `selected/MARKER`. Raw results are in `results/`.”
+- 00:45:05 目标完成（`complete`），第 4 轮，用了 19,778 token。

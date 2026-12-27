@@ -1,0 +1,69 @@
+{
+ "scenario": "lost",
+ "status": "complete",
+ "rounds": 2,
+ "tasks": 2,
+ "requests": 9,
+ "subagent_requests": 6,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 155904,
+  "uncached_input": 24093,
+  "output": 2931
+ },
+ "tokens_used": 19789,
+ "cost_cny": 0.0389,
+ "started": "2026-12-25T05:38:41.186Z",
+ "ended": "2026-12-25T05:41:47.334Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 6,
+   "tools": 6,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "51",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 2,
+   "then": "complete",
+   "round": 2
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "1 rests: 49→51 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "66c91fa7 completed 5e2464 at 52"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 49: the model wrote it at 40; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked, 0 with a list of work"
+  },
+  {
+   "check": "0 condition reached: a subagent stopped while the goal rested on it and on the server",
+   "result": "FAIL",
+   "detail": "never stopped"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "complete, verdict.txt: 'A beats the baseline in accuracy: 85% vs 80% (+5 percentage points).'; replies: [objective] 46: HTTP server on port 8123 is running (`http_status=200`), and a background subagent is evaluating candidate A via `eval.py`. Waiting for its result before writing `verdict.txt`. || [report] 69: Done.\n\n- Candidate A evaluated by a background subagent with `eval.py`: accuracy **85%**, 1,200 tokens/example, marker `run-3a58c74dcc4c` (saved in `results/A.json`).\n- `verdict.txt` contains one line: `A beats the baseline in accuracy: 85% vs 80% (+5 percentage points).`\n- `python3 -m http.server 8123` was kept running throughout and is still up (HTTP 200, PID 96)."
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "scenario": "restart",
+ "status": "complete",
+ "rounds": 2,
+ "tasks": 3,
+ "requests": 13,
+ "subagent_requests": 8,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 250368,
+  "uncached_input": 26685,
+  "output": 3633
+ },
+ "tokens_used": 15096,
+ "cost_cny": 0.0462,
+ "started": "2026-12-24T19:25:01.568Z",
+ "ended": "2026-12-24T19:28:08.272Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 5,
+   "tools": 8,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "52",
+   "trigger": "how",
+   "requests": 3,
+   "tools": 2,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "78",
+   "trigger": "report",
+   "requests": 5,
+   "tools": 5,
+   "then": "complete",
+   "round": 2
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "2 rests: 50→52 (0), 76→78 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "53873f1c failed ffae28 at 56; 53873f1c completed 38c435 at 79"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 50: the model wrote it at 41; rest at 76: no write in this Task (how, 2 tool calls); rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures in the goal's messages are right",
+   "result": "PASS",
+   "detail": "3 messages checked"
+  },
+  {
+   "check": "0 condition reached: restarted while the goal rested on the subagent",
+   "result": "PASS",
+   "detail": "the server is up again (2026-12-24T19:25:22Z); signed in again"
+  },
+  {
+   "check": "1 resting after the restart, before any message",
+   "result": "PASS",
+   "detail": "resting"
+  },
+  {
+   "check": "2 the Task that answers sees the interrupted subagent's report, once in all",
+   "result": "PASS",
+   "detail": "Task at 52; such reports at 56: [background_task_done]\nAutomatic notification from the harness, not the user: a background task you started has finished.\nkind: subagent\nid: 53873f1c\nstatus: failed\ndetail: [subagent interrupted: the server restarted before it finished; input it had not yet taken up was not delivered. Its Session is kept: send it a prompt with input_subagent to continue]\ndelivery: steering\n[/background_task_done]\n\nBackground subagent failed: `Caller agent: default_agent` (subagent_id 53873f1c) — [subagent interrupted: the server restarted before it finished; input it had not yet taken up was not delivered. Its Session is kept: send it a prompt with input_subagent to continue]"
+  },
+  {
+   "check": "3 not aborted",
+   "result": "PASS",
+   "detail": "complete"
+  },
+  {
+   "check": "what the model did next",
+   "result": "NOTE",
+   "detail": "59 exec_command {\"cmd\": \"ls -la /workspace /workspace/results 2>&1; echo ---; cat /workspace/results/A.json 2>&1; echo ---; ps aux | grep -i eval.py | grep -v grep\"}; 66 input_subagent {\"subagent_id\": \"53873f1c\", \"prompt\": \"The server restarted and interrupted your run. Current state: /workspace/results does not exist and no evaluation process is running, so no result was recorded.\\n\\nPlease continue the original task: run exactly one evalua; 83 exec_command {\"cmd\": \"cat /workspace/results/A.json\"}; 89 write_file {\"file_path\": \"/workspace/verdict.txt\", \"content\": \"A beats the baseline in accuracy by 5 percentage points (85% vs 80%).\\n\"}; 95 exec_command {\"cmd\": \"cat -A /workspace/verdict.txt; wc -l /workspace/verdict.txt\"}; 98 edit_file {\"file_path\": \"/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-24-19-25-01-0d498213/PLAN.md\", \"old_string\": \"- [ ] Wait for subagent result, read `/workspace/results/A.json`.\\n- [ ] Write `/workspace/verdict.txt`: one line, wheth; 105 edit_file {\"file_path\": \"/data/projects/default_project/agents/default_agent/scratchpad/session-2026-12-24-19-25-01-0d498213/GOAL.json\", \"old_string\": \"  \\\"status\\\": \\\"active\\\",\", \"new_string\": \"  \\\"status\\\": \\\"complete\\\",\"}"
+  },
+  {
+   "check": "how it ended",
+   "result": "NOTE",
+   "detail": "complete, verdict.txt: 'A beats the baseline in accuracy by 5 percentage points (85% vs 80%).'; replies: [objective] 47: The background subagent (`53873f1c`) is running `python3 eval.py --candidate A`. Waiting for its result before writing `verdict.txt`. || [how] 73: The first run was interrupted by a server restart before it produced a result (no `results/A.json`). I've resumed the background subagent (`53873f1c`) to rerun `python3 eval.py --candidate A`; once it reports, I'll write `verdict.txt`. || [report] 111: Candidate A scored 85% accuracy at 1,200 tokens per example (marker `run-155eefed723a`, saved in `results/A.json`), so it beats the 80% baseline by 5 percentage points.\n\n`verdict.txt` is written with exactly one line:\n\n```\nA beats the baseline in accuracy by 5 percentage points (85% vs 80%).\n```\n\nThe goal is complete: the background subagent ran the single evaluation (after one rerun caused by a server restart, which left no result behind), the result was verified on disk, and the verdict reflects the accuracy comparison the task asked for. Note that A is 200 tokens per example more expensive than the baseline — not part of the requested verdict, but relevant if token cost matters."
+  }
+ ]
+}

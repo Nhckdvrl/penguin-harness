@@ -1,0 +1,108 @@
+{
+ "scenario": "demo",
+ "status": "complete",
+ "rounds": 2,
+ "tasks": 2,
+ "requests": 12,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 152832,
+  "uncached_input": 11423,
+  "output": 2444
+ },
+ "tokens_used": 13867,
+ "cost_cny": 0.0243,
+ "started": "2026-12-27T00:35:16.953Z",
+ "ended": "2026-12-27T00:39:38.071Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 9,
+   "tools": 13,
+   "then": "resting",
+   "round": 1
+  },
+  {
+   "at": "82",
+   "trigger": "report",
+   "requests": 3,
+   "tools": 3,
+   "then": "complete",
+   "round": 2
+  }
+ ],
+ "evaluations": {
+  "baseline": "36",
+  "A": "43",
+  "B": "64"
+ },
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "PASS",
+   "detail": "1 rests: 80→82 (0)"
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "PASS",
+   "detail": "proc-54a85447 completed 4b9e60 at 83"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "rest at 80: the model wrote it at 71; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "a poll that sees the command end says how",
+   "result": "PASS",
+   "detail": "61: [process proc-7d83e70a exited (exit code 0)]"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked, 0 with a list of work"
+  },
+  {
+   "check": "0 condition reached: the goal rests on A",
+   "result": "FAIL",
+   "detail": "at no hook answer"
+  },
+  {
+   "check": "polls of a running command (input_command)",
+   "result": "NOTE",
+   "detail": "1: 57"
+  },
+  {
+   "check": "1a the interjection is answered by one Task, round unchanged",
+   "result": "FAIL",
+   "detail": "no Task began with the interjection"
+  },
+  {
+   "check": "1b one update, word for word",
+   "result": "FAIL",
+   "detail": "0 update(s)"
+  },
+  {
+   "check": "2a A's report opens the next round, with the update in its message",
+   "result": "FAIL",
+   "detail": "no such Task"
+  },
+  {
+   "check": "3a B's report opens another round",
+   "result": "PASS",
+   "detail": "Task at 82"
+  },
+  {
+   "check": "3b B is kept and MARKER is B's",
+   "result": "FAIL",
+   "detail": "selected A, MARKER run-4307d1bae22c, results/B.json run-5816ee3d915e"
+  },
+  {
+   "check": "3c ends complete",
+   "result": "PASS",
+   "detail": "complete, hook at 106"
+  }
+ ]
+}

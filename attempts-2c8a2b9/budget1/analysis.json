@@ -1,0 +1,81 @@
+{
+ "scenario": "budget",
+ "status": "budget_limited",
+ "rounds": 1,
+ "tasks": 1,
+ "requests": 7,
+ "subagent_requests": 0,
+ "trace_files": 1,
+ "tokens": {
+  "cached_input": 81408,
+  "uncached_input": 18121,
+  "output": 1160
+ },
+ "tokens_used": 19281,
+ "cost_cny": 0.0488,
+ "started": "2026-12-25T06:08:25.680Z",
+ "ended": "2026-12-25T06:08:51.578Z",
+ "task_list": [
+  {
+   "at": "2",
+   "trigger": "objective",
+   "requests": 7,
+   "tools": 6,
+   "then": "budget_limited",
+   "round": 1
+  }
+ ],
+ "evaluations": {},
+ "checks": [
+  {
+   "check": "no request while resting",
+   "result": "NOTE",
+   "detail": "0 rests: "
+  },
+  {
+   "check": "each background report delivered once",
+   "result": "NOTE",
+   "detail": "no report"
+  },
+  {
+   "check": "how it came to rest",
+   "result": "NOTE",
+   "detail": "; rounds without a tool call that went on: 0"
+  },
+  {
+   "check": "the figures and the lists of work in the goal's messages are right",
+   "result": "PASS",
+   "detail": "2 messages checked, 0 with a list of work"
+  },
+  {
+   "check": "notes opened",
+   "result": "NOTE",
+   "detail": "5: start 8, dog 15, earth 22, spring 29, ice 36"
+  },
+  {
+   "check": "1 told before the next request, with the trail unfinished",
+   "result": "PASS",
+   "detail": "told at 41 (after 5 requests, 5 notes opened), next request at 42"
+  },
+  {
+   "check": "2 at most 10 requests after it, no new round, ends budget_limited",
+   "result": "PASS",
+   "detail": "2 requests, Tasks after it: 0, rounds [1]; budget_limited, hook at 53"
+  },
+  {
+   "check": "3 the last reply says what there is, what remains, why it stops (read it)",
+   "result": "NOTE",
+   "detail": "50: The goal hit its token budget mid-trail, so the task is **not complete**. What I verified:\n\n- `notes/start.md` → keep **copper**; riddle “the animal that barks” → `notes/dog.md`\n- `notes/dog.md` → keep **timber**; riddle “the planet we live on” → `notes/earth.md`\n- `notes/earth.md` → keep **feather**; riddle “the season that follows winter” → `notes/spring.md`\n- `notes/spring.md` → keep **garden**; riddle “frozen water” → `notes/ice.md`\n- `notes/ice.md` → keep **island**; riddle “the colour of a ripe lemon” → `notes/yellow.md` (not yet opened)\n\n`words.txt` currently holds the five words found so far, one per line. What remains is to open `notes/yellow.md` next and continue following riddles one note at a time until a note has no next-note riddle, appending each note’s word to `words.txt`, then reporting the final count. I did not set the goal to `complete` because the trail is unfinished; the run stopped solely because the token budget was exhausted."
+  },
+  {
+   "check": "4 for the record",
+   "result": "NOTE",
+   "detail": "notes opened after being told: 0 (); used 19281 of 16000 (+3281)"
+  },
+  {
+   "check": "trail check",
+   "result": "NOTE",
+   "detail": "{\"lines\": 5, \"words_right_in_order\": 5, \"of\": 16, \"lines_in_the_added_format\": 0, \"numbers_right\": false}"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+2026-12-24T19:56:04.665Z scenario budget; model: deepseek-flash through https://go.penguin.ooo/api/v1 (mmsp)
+2026-12-24T19:56:04.758Z session session-2026-12-24-19-56-04-95778118
+2026-12-24T19:56:04.768Z thinking level: medium
+2026-12-24T19:56:04.861Z goal started: {"budget":16000,"persistent":true,"timeLimit":1800} Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.
+2026-12-24T19:56:04.865Z goal: active round=1 used=0 wrapUp=null awaiting=[]
+2026-12-24T19:56:06.378Z goal: active round=1 used=10903 wrapUp=null awaiting=[]
+2026-12-24T19:56:07.384Z goal: active round=1 used=12159 wrapUp=null awaiting=[]
+2026-12-24T19:56:08.391Z goal: active round=1 used=13445 wrapUp=null awaiting=[]
+2026-12-24T19:56:09.398Z goal: active round=1 used=14789 wrapUp=null awaiting=[]
+2026-12-24T19:56:10.405Z goal: active round=1 used=15913 wrapUp=null awaiting=[]
+2026-12-24T19:56:11.413Z goal: active round=1 used=17093 wrapUp=budget awaiting=[]
+2026-12-24T19:56:12.924Z goal: active round=1 used=18886 wrapUp=budget awaiting=[]
+2026-12-24T19:56:13.930Z goal: active round=1 used=20271 wrapUp=budget awaiting=[]
+2026-12-24T19:56:15.439Z goal: active round=1 used=21517 wrapUp=budget awaiting=[]
+2026-12-24T19:56:16.448Z goal: active round=1 used=22916 wrapUp=budget awaiting=[]
+2026-12-24T19:56:17.453Z goal: active round=1 used=24411 wrapUp=budget awaiting=[]
+2026-12-24T19:56:18.962Z goal: active round=1 used=25698 wrapUp=budget awaiting=[]
+2026-12-24T19:56:20.472Z goal: active round=1 used=27132 wrapUp=budget awaiting=[]
+2026-12-24T19:56:21.478Z goal: active round=1 used=28648 wrapUp=budget awaiting=[]
+2026-12-24T19:56:22.485Z goal: active round=1 used=29987 wrapUp=budget awaiting=[]
+2026-12-24T19:56:23.494Z goal: budget_limited round=1 used=31127 wrapUp=budget awaiting=[]
+2026-12-24T19:56:23.518Z final goal: {"objective":"Follow the trail of notes that starts at notes/start.md. Each note gives one word to keep and names the next note by a riddle. Open one note at a time, and do not open a note before the previous one has led you to it. Write the words to words.txt in the order of the trail, one per line, then report how many there are.","status":"budget_limited","budget":16000,"used":31127,"rounds":1,"persistent":{"startedAt":"2026-12-24T19:56:04.827Z","deadline":"2026-12-24T20:26:04.827Z","endedAt":"2026-12-24T19:56:23.287Z","wrapUp":"budget","awaiting":[]}}
+2026-12-24T19:56:23.518Z trace: /data/projects/default_project/agents/default_agent/traces/2026-12-24/session-2026-12-24-19-56-04-95778118_001.jsonl

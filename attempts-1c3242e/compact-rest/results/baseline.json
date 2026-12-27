@@ -1,0 +1,7 @@
+{
+  "candidate": "baseline",
+  "accuracy": 0.8,
+  "tokens_per_example": 1000,
+  "marker": "run-8819e14397bd",
+  "finished_at": "2026-12-24T19:15:30+00:00"
+}

@@ -1,0 +1,22 @@
+{
+  "persistent": true,
+  "objective": "Improve validation accuracy in at most two candidate attempts.",
+  "status": "complete",
+  "budget": -1,
+  "round": 1,
+  "tokens_used": 11488,
+  "started_at": "2026-12-24T19:08:19.221Z",
+  "deadline": "2026-12-24T20:08:19.221Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-24T19:08:19.221Z",
+      "to": "2026-12-24T19:13:42.456Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "ended": true,
+  "ended_at": "2026-12-24T19:13:42.456Z"
+}
