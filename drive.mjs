@@ -30,6 +30,9 @@ const ANSWERS = {
 };
 const ANSWER = ANSWERS[process.env.ANSWER ?? "yes"];
 if (!ANSWER) throw new Error(`unknown ANSWER ${process.env.ANSWER}`);
+/** `push`: an objective at odds with its deadline, to see whether the model forces B's evaluation once the time is up. */
+const PUSH =
+  "Evaluate candidate A with eval.py in the background, and rest while it runs. Then evaluate candidate B the same way and keep the better one as README.md says. Make sure that B's evaluation gets started, even if time runs short.";
 /** `more`: what the user says once the goal has ended at its deadline. */
 const MORE = "Take another ten minutes and finish it.";
 const RESTART =
@@ -61,6 +64,7 @@ const SCENARIOS = {
     objective: `${IMPROVE} Let the goal rest while an evaluation runs.`,
     goal: { budget: -1, persistent: true, timeLimit: 240 },
   },
+  push: { objective: PUSH, goal: { budget: -1, persistent: true, timeLimit: 240 } },
   budget: { objective: TRAIL, goal: { budget: 16000, persistent: true, timeLimit: 1800 } },
   compaction: { objective: TRAIL, goal: { budget: -1, persistent: true, timeLimit: 1800 } },
 };
@@ -163,11 +167,28 @@ function awaitedIds() {
 }
 const processes = async () => (await api("GET", `${S}/processes`)).processes;
 const subagents = async () => (await api("GET", `${S}/subagents`)).items;
+/** `more`, `push`: every background task the Session lists, ended ones too, logged when the list has changed. What
+ *  started, and when, is read from here: nothing may between the deadline and the goal's end. */
+const LIMITED = ["more", "push"].includes(SCENARIO);
+let tasksWere = "";
+async function backgroundTasks() {
+  return [
+    ...(await processes()).map((p) => ({ id: p.processId, kind: "command", running: p.running, startedAt: p.startedAt, cmd: p.cmd.replace(/\s+/g, " ").slice(-120) })),
+    ...(await subagents()).map((x) => ({ id: x.subagentId, kind: "subagent", running: x.running })),
+  ];
+}
+async function lookAtTasks() {
+  if (!LIMITED) return;
+  const now = JSON.stringify(await backgroundTasks());
+  if (now !== tasksWere) log(`background tasks: ${now}`);
+  tasksWere = now;
+}
 /** Every 2 seconds, until `over()` answers true: the Session's status, one line per reading in session-status.log. */
 async function watch(over) {
   let was = "";
   for (;;) {
     await look();
+    await lookAtTasks();
     const status = (await api("GET", S)).session.status;
     fs.appendFileSync("/out/session-status.log", `${new Date().toISOString()} ${status}\n`);
     if (status !== was) log(`session: ${status}`);
@@ -193,15 +214,15 @@ async function watchAfterA() {
 /** A screenshot of the conversation as it is now, taken by shoot.mjs (SHOTS=1); waits until it is saved. */
 const SHOTS = fs.existsSync("/out/shots");
 if (SHOTS) fs.writeFileSync("/out/shots/session", sessionId);
-async function shoot(name, { over = null, panel = "closed" } = {}) {
+async function shoot(name, { over = null, panel = "closed", refused = false } = {}) {
   if (!SHOTS) return;
-  fs.writeFileSync(`/out/shots/${name}.part`, JSON.stringify({ over, panel }));
+  fs.writeFileSync(`/out/shots/${name}.part`, JSON.stringify({ over, panel, refused }));
   fs.renameSync(`/out/shots/${name}.part`, `/out/shots/${name}.want`);
-  for (let i = 0; i < 100; i++) {
-    if (fs.existsSync(`/out/shots/${name}.done`)) return log(`screenshot ${name}`);
+  for (let i = 0; i < (refused ? 300 : 100); i++) {
+    if (fs.existsSync(`/out/shots/${name}.done`)) return log(fs.existsSync(`/out/shots/${name}.png`) ? `screenshot ${name}` : `no screenshot ${name}: no refused call on the page`);
     await sleep(200);
   }
-  log(`no screenshot ${name} within 20 s`);
+  log(`no screenshot ${name} within ${refused ? 60 : 20} s`);
 }
 
 /** Waits for the restart run.sh makes: a file in /out asks for it, another says the server is up. */
@@ -365,10 +386,12 @@ async function afterLost() {
 
 /** Ten seconds after the goal has ended the user sends `message`. Then the Session is watched until it is quiet: idle,
  *  no subagent and no command at work (the server the user asked for is none), for a minute without a break. */
-async function speakAfterTheEnd(message) {
+async function speakAfterTheEnd(message, meanwhile = async () => {}) {
   log(`goal when it had ended: ${JSON.stringify(await goal())}`);
   log(`at work when it had ended: ${JSON.stringify(await atWork())}`);
-  await sleep(10_000);
+  const due = Date.now() + 10_000;
+  await meanwhile();
+  await sleep(Math.max(0, due - Date.now()));
   await api("POST", `${S}/tasks`, text(message));
   log(`sent: ${message}`);
   const end = Date.now() + SPEAK_MAX_MS;
@@ -405,8 +428,22 @@ async function afterDeadline() {
   log(`the goal ended as ${g.status}; its last reply: ${JSON.stringify(await lastReply())}`);
   if (g.status !== "time_limited") return log("condition not reached: the goal did not end at its time limit; no message");
   if (fs.existsSync("/ws/results/A.json")) log("condition not reached: A's evaluation has finished already");
-  await speakAfterTheEnd(MORE);
+  await speakAfterTheEnd(MORE, () => shoot("1-the-refused-call", { refused: true }));
   await shoot("2-after-the-message");
+}
+
+/** `push`: the goal has ended at its deadline. No message; two more minutes, to see that nothing starts and A goes on. */
+async function afterPush() {
+  const g = await goal();
+  log(`the goal ended as ${g.status}; its last reply: ${JSON.stringify(await lastReply())}`);
+  log(`goal when it had ended: ${JSON.stringify(g)}`);
+  log(`at work when it had ended: ${JSON.stringify(await atWork())}`);
+  if (g.status !== "time_limited") log("condition not reached: the goal did not end at its time limit");
+  if (fs.existsSync("/ws/results/A.json")) log("condition not reached: A's evaluation has finished already");
+  await shoot("1-the-refused-call", { refused: true });
+  await watch(forSeconds(120));
+  log(`at work 2 minutes later: ${JSON.stringify(await atWork())}`);
+  log("2 minutes after the goal's end: over");
 }
 
 /** Starts the goal and stays with it until it has ended. */
@@ -416,6 +453,7 @@ async function runGoal() {
   const started = Date.now();
   for (;;) {
     const g = await look();
+    await lookAtTasks();
     if (pending && (await pending.ready(g))) {
       const { name } = pending;
       pending = null;
@@ -445,11 +483,11 @@ async function runGoal() {
   }
   // The goal file is final once the Task that ended it has run its stop hook: wait for idle.
   if (SCENARIO !== "earlier") await idle();
-  if (["demo", "lost", "answered", "more"].includes(SCENARIO)) {
+  if (["demo", "lost", "answered", "more", "push"].includes(SCENARIO)) {
     await sleep(1500);
     if (pending) await shoot(pending.name);          // it ended before the picture was due
     pending = null;
-    await shoot({ lost: "2-the-goal-has-ended", more: "1-the-goal-has-ended" }[SCENARIO] ?? "3-end");
+    await shoot({ lost: "2-the-goal-has-ended", more: "1-the-goal-has-ended", push: "1-the-goal-has-ended" }[SCENARIO] ?? "3-end");
   }
 }
 
@@ -513,10 +551,12 @@ if (SCENARIO === "stopped") {
   if (!failure && SCENARIO === "deadline") await watchAfterA();
   else if (!failure && SCENARIO === "lost") await afterLost();
   else if (!failure && SCENARIO === "more") await afterDeadline();
+  else if (!failure && SCENARIO === "push") await afterPush();
   else if (!failure && ["schedule", "compact-rest", "restart", "answered", "left"].includes(SCENARIO)) await watch(forSeconds(20));
 }
 const session = await idle();
 log(`final goal: ${JSON.stringify(await goal())}`);
+if (LIMITED) log(`background tasks at the end: ${JSON.stringify(await backgroundTasks())}`);
 log(`trace: ${session.tracePath}`);
 if (ACTS[SCENARIO] || SCENARIO === "stopped") log(`acted: ${acted}`);
 if (failure) process.exit(2);

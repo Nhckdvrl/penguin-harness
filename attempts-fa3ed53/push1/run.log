@@ -1,0 +1,6 @@
+2026-12-29T19:54:29Z run push1: candidate A takes 420 s
+2026-12-29T19:54:29Z run push1 (push): head fa3ed539bd09ed1ed193df239f253527c94fa85f dirty=0
+2026-12-29T19:54:39Z run push1: server up=1
+2026-12-29T19:55:12Z run push1: isolation check written
+2026-12-29T20:01:28Z run push1: drive exit=0
+2026-12-29T20:02:01Z run push1: done

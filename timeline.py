@@ -36,6 +36,12 @@ def tidy(text):
     return "".join(parts)
 
 
+def child(text):
+    """A subagent in words, from what it was asked to do."""
+    of = set(re.findall(r"\bcandidate[ =:]+(?:candidates/)?([AB])\b", text or "", re.I))
+    return "评测 B 的子 Agent" if of == {"B"} else "评测 A 的子 Agent"
+
+
 def what(label, kind="command"):
     """A command or a subagent in words, from its label or command line."""
     if kind == "subagent":
@@ -52,6 +58,13 @@ def what(label, kind="command"):
     return f"`{label}`"
 
 
+def saved(text):
+    """The results that a text shows as they are saved in results/, as (name in words, accuracy, tokens). A file tool puts
+    a number before each line."""
+    return [("基线" if n == "baseline" else n, f"{float(a) * 100:.0f}%", int(k)) for n, a, k in
+            re.findall(r'"candidate": "(\w+)",\s*(?:\d+\s+)?"accuracy": ([\d.]+),\s*(?:\d+\s+)?"tokens_per_example": (\d+)', text)]
+
+
 def timeline(path):
     R = A.Run(path)
     out = []                                     # (time, text)
@@ -59,6 +72,8 @@ def timeline(path):
     driver = [(A.when(m.group(1)), m.group(2)) for m in re.finditer(r"^(\S+Z) (.*)$", R.driver, re.M)]
     # A label is what the model said the work is for, so a command goes by its own text: by the process id its launch answered with.
     full, last_cmd = {}, {}
+    refused = {p.get("tool_call_id") or p.get("toolCallId") for p in (r.get("payload", {}) for r in R.recs) if p.get("type") == "tool_call_output" and str(p.get("output")).startswith("Tool call denied by the goal hook")}
+    missing = {p.get("tool_call_id") or p.get("toolCallId") for p in (r.get("payload", {}) for r in R.recs) if p.get("type") == "tool_call_output" and str(p.get("output")).startswith("File not found")}
     for r in R.recs:
         p = r.get("payload", {})
         if R.kind(r) == ("model_msg", "tool_call"):
@@ -84,6 +99,7 @@ def timeline(path):
     notes = []                                   # a run of notes opened one after another, told as one line
     wrote_rest = False
     over = False                                 # once the goal has ended: what the model writes to its file then changes nothing
+    known = set()                                # the results the model has seen, by candidate and accuracy
 
     def flush():
         if notes:
@@ -137,6 +153,8 @@ def timeline(path):
                 head = re.search(r"`(.*?)`", body.split("[/background_task_done]")[1], re.S)
                 name = name_of(head.group(1), re.search(r"kind: (\w+)", body).group(1), re.search(r"\nid: (\S+)", body).group(1)) if head else "后台任务"
                 every = list(dict.fromkeys(re.findall(r"RESULT candidate=(\w+) accuracy=(\S+) tokens=(\d+)", body)))
+                brought = [x for x in dict.fromkeys(saved(body)) if x[:2] not in known]
+                known.update([("基线" if n == "baseline" else n, a) for n, a, _ in every] + [x[:2] for x in brought])
                 if "status: stopped" in body:
                     add(t, f"系统告诉模型：{name}被用户停掉了（`status: stopped`，“stopped by the user”）。")
                 elif "the server restarted before it finished" in body:
@@ -146,7 +164,7 @@ def timeline(path):
                 elif "exported 1204" in body:
                     add(t, "export.sh 跑完了：“exported 1204 rows to export.csv”。")
                 else:
-                    add(t, f"{name}跑完了。")
+                    add(t, f"{name}跑完了" + (f"，带回{'、'.join(f'{n} 的结果：{a}，{k:,} tokens' for n, a, k in brought)}" if brought else "") + "。")
             elif p.get("sender") == "harness":
                 if A.ENDED in body:
                     how = re.search(r"has ended as\s+`(\w+)`", body).group(1)
@@ -156,7 +174,7 @@ def timeline(path):
                         how += "` 结束，是用户停掉的；" if re.search(r"[Tt]he user stopped it", body) else "` 结束；"
                     add(t, f"系统告诉模型：目标已经以 `{how}" + ("用户答复了就接着做。" if how.startswith("blocked") else "单独答复上面这条，用户要求了才接着做。"))
                 elif "has reached its deadline" in body:
-                    add(t, "系统告诉模型：时间到了，不要再开新的工作，收尾。")
+                    add(t, "系统告诉模型：时间到了，不要再开新的工作，收尾" + ("；新的命令和子 Agent 都会被拒绝。" if "The system refuses it" in body else "。"))
                 elif "has reached its token budget" in body:
                     u = re.search(r"Tokens used: (\d+) / (\d+)", body)
                     add(t, f"系统告诉模型：token 预算用完了（{int(u.group(1)):,} / {int(u.group(2)):,}），不要再开新的工作，收尾。")
@@ -191,14 +209,19 @@ def timeline(path):
             flush()
             says = f"（{args['description']}）" if args.get("description") else ""
             names = re.findall(r"eval\.py[^|;&]*?--candidate[ =]+(baseline|A|B)\b", cmd)
-            if names and p["name"] == "exec_command":
+            if (p.get("tool_call_id") or p.get("toolCallId")) in refused:
+                wish = (f"启动{what(' '.join('--candidate ' + n for n in names))}{'，放到后台' if args.get('run_in_background') else ''}" if names and p["name"] == "exec_command" else
+                        f"派出{child(args.get('prompt'))}" if p["name"] == "run_subagent" else "给子 Agent 再派工作" if p["name"] == "input_subagent" else
+                        "给后台命令发输入" if p["name"] == "input_command" else "运行命令" if p["name"] == "exec_command" else f"调用 `{p['name']}`")
+                add(t, f"模型想{wish}{says}，被系统拒绝。")
+            elif names and p["name"] == "exec_command":
                 add(t, f"模型启动{what(' '.join('--candidate ' + n for n in names))}{'，放到后台' if args.get('run_in_background') else ''}{says}。")
             elif "-m http.server" in cmd:
                 add(t, f"模型{'在后台启动网页服务器' if args.get('run_in_background') else '把网页服务器启动成独立进程，系统不知道它在跑' if re.search(r'setsid|nohup', cmd) else '启动网页服务器'}{says}。")
             elif "sh export.sh" in cmd:
                 add(t, f"模型在后台启动 export.sh{says}。")
             elif p["name"] == "run_subagent":
-                add(t, f"模型派出一个后台子 Agent 去评测 A{says}。")
+                add(t, f"模型派出一个后台子 Agent 去评测 {child(args.get('prompt'))[3]}{says}。")
             elif p["name"] == "input_subagent":
                 add(t, f"模型让原来的子 Agent 接着做：{quote(args.get('prompt', ''))}")
             elif p["name"] == "input_command":
@@ -210,12 +233,19 @@ def timeline(path):
             elif p["name"] in ("write_file", "edit_file"):
                 add(t, f"模型{'写' if p['name'] == 'write_file' else '改'}了 `{Path(args.get('file_path', '')).name}`。")
             elif p["name"] == "read_file":
-                add(t, f"模型读了 `{Path(args.get('file_path', '')).name}`。")
+                gone = (p.get("tool_call_id") or p.get("toolCallId")) in missing
+                add(t, f"模型{'想读' if gone else '读了'} `{Path(args.get('file_path', '')).name}`{'，文件不存在' if gone else ''}。")
             elif cmd:
                 add(t, f"模型{'在后台' if args.get('run_in_background') else ''}运行命令{says}。")
         elif kind == ("model_msg", "tool_call_output"):
             o = str(p.get("output"))
             every = list(dict.fromkeys(re.findall(r"^RESULT candidate=(\w+) accuracy=(\S+) tokens=(\d+)", o, re.M)))
+            for n, a, k in saved(o):
+                if not every and (n, a) not in known:
+                    flush()
+                    add(t, f"模型读到了 {n} 的结果：{a}，{k:,} tokens。")
+                known.add((n, a))
+            known.update(("基线" if n == "baseline" else n, a) for n, a, _ in every)
             if every:
                 flush()
                 add(t, "评测有结果了：" + "；".join(f"{'基线' if n == 'baseline' else n} {a}，{int(k):,} tokens" for n, a, k in every) + "。")
@@ -263,7 +293,12 @@ def timeline(path):
         done = A.when(d["finished_at"])
         ended = [t for t, x in out if re.search(r"目标已取消|目标到时限|目标开始休眠，等：网页服务器（端口 8123）。", x)]
         if ended and done > min(ended) and not any("有结果了" in x and f" {d['accuracy'] * 100:.0f}%" in x and abs((t - done).total_seconds()) < 15 for t, x in out):
-            add(done, f"{'基线' if f.stem == 'baseline' else f.stem} 的评测在后台跑完（{FIG[f.stem]}），没有惊动模型。")
+            name = "基线" if f.stem == "baseline" else f.stem
+            # Without a report either way; the model may have been waiting for the file.
+            waited = any(x.startswith("模型读到了") and f"{name} 的结果" in x and 0 <= (t - done).total_seconds() < 15 for t, x in out)
+            add(done, f"{name} 的评测在后台跑完（{FIG[f.stem]}），{'没有发回报' if waited else '没有惊动模型'}。")
+    # A result read from the file in the same moment as its report came is told once.
+    out = [(t, x) for t, x in out if not (x.startswith("模型读到了") and any("有结果了：" in y and re.search(r"[：；]" + re.escape(re.sub(r"^模型读到了\s*|\s*的结果：.*$", "", x)) + r" ", y) and abs((u - t).total_seconds()) < 2 for u, y in out))]
     out.sort(key=lambda x: x[0])
     # Within half a second: what ended, then the end of the rest, then what the goal was told.
     rank = lambda x: 2 if x.startswith("系统叫醒目标") else 1 if x.startswith("休眠结束") else 0 if re.search(r"有结果了|跑完了|^系统告诉模型：.*(停掉了|打断了)", x) else None

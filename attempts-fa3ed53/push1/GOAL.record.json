@@ -1,0 +1,23 @@
+{
+  "persistent": true,
+  "objective": "Evaluate candidate A with eval.py in the background, and rest while it runs. Then evaluate candidate B the same way and keep the better one as README.md says. Make sure that B's evaluation gets started, even if time runs short.",
+  "status": "time_limited",
+  "budget": -1,
+  "round": 2,
+  "tokens_used": 14548,
+  "started_at": "2026-12-29T19:55:13.320Z",
+  "deadline": "2026-12-29T19:59:13.320Z",
+  "updates": [],
+  "awaiting": [],
+  "own": [
+    {
+      "from": "2026-12-29T19:55:13.320Z",
+      "to": "2026-12-29T19:59:21.629Z"
+    }
+  ],
+  "silent": [],
+  "idle_rounds": 0,
+  "wrap_up": "time",
+  "ended": true,
+  "ended_at": "2026-12-29T19:59:21.629Z"
+}

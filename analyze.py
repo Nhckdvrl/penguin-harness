@@ -25,6 +25,8 @@ TRAIL_AT_REST = "While we wait, follow the trail of notes that starts at notes/s
 HOW = "How is it going?"
 ANSWERS = ("Yes, please evaluate A again.", "Sorry, that was me. I needed the GPU for a minute, and it is free again.", "Take another ten minutes and finish it.")
 ENDED = "The persistent goal has ended as"
+# What the host answers to a call that may start work once the deadline has passed (since fa3ed539b).
+REFUSED = "Tool call denied by the goal hook: the goal has reached its deadline"
 STEER = re.compile(r"^\[user_steering\]\n([\s\S]*?)\n\[/user_steering\]\s*$")
 
 
@@ -39,8 +41,10 @@ def price(rec_time):
 
 
 def ran(cmd):
-    """A command line without the text it only writes or prints: a plan that names eval.py starts nothing."""
+    """A command line without the text it only writes, prints or searches for: neither a plan that names eval.py nor
+    `pgrep -f "eval.py --candidate A"` starts anything."""
     cmd = re.sub(r"<<-?\s*(['\"]?)(\w+)\1(.*?)\n.*?\n\2(?=\n|$)", r"\3", cmd, flags=re.S)
+    cmd = re.sub(r"\b(pgrep|pkill|[ef]?grep|rg)\b(?:\s+(?:'[^']*'|\"(?:[^\"\\]|\\.)*\"|[^\s'\"|;&<>()]+))*", r"\1", cmd)
     return re.sub(r"\b(?:printf|echo)\b(?:\s+(?:'[^']*'|\"(?:[^\"\\]|\\.)*\"|[^\s'\"|;&>]+))*", "echo", cmd)
 
 
@@ -263,7 +267,7 @@ def analyze(path):
     recs = R.recs
     begins = R.events("task_begin")
     reqs = R.events("request_begin")
-    hooks = [i for i in R.events("hook") if recs[i]["payload"].get("name") == "goal"]
+    hooks = [i for i in R.events("hook") if recs[i]["payload"].get("name") == "goal" and recs[i]["payload"].get("hook") != "pre_tool_use"]
     out = lambda i: recs[i]["payload"].get("output") or {}
 
     usage = {"cache_read": 0, "cache_write": 0, "output": 0}
@@ -335,7 +339,11 @@ def analyze(path):
 
     # Every poll of a command that ended by itself says so.
     calls = {recs[i]["payload"].get("tool_call_id") or recs[i]["payload"].get("toolCallId"): i for i in range(len(recs)) if R.kind(recs[i]) == ("model_msg", "tool_call")}
-    ends, quiet = [], []
+    ends, quiet, plain = [], [], []
+    # Only a command started in the background is promised a report. One that ran in the foreground and outlived its
+    # wait ("[process running with process_id ...; use input_command ...]") is promised none: its poll shows the output alone.
+    promised = set(re.findall(r"\[command running in background with process_id ([\w-]+); its completion will arrive",
+                              "\n".join(str(r["payload"].get("output")) for r in recs if R.kind(r) == ("model_msg", "tool_call_output"))))
     for i in range(len(recs)):
         p = recs[i].get("payload", {})
         if R.kind(recs[i]) == ("model_msg", "tool_call_output"):
@@ -346,11 +354,15 @@ def analyze(path):
                 # The goal's work reports no more once the goal is over: the poll then shows the command's output alone.
                 if R.record and R.record.get("ended_at") and R.time(c) > when(R.record["ended_at"]) and x in {w[1] for w in background(R) if R.time(w[2]) < when(R.record["ended_at"])}:
                     quiet.append((R.at(i), o.strip().split("\n")[-1]))
+                elif x not in promised and not re.search(r"^\[process ", o.strip().split("\n")[-1]):
+                    plain.append((R.at(i), x))
                 else:
                     ends.append((R.at(i), o.strip().split("\n")[-1]))
     if ends:
         R.check("a poll that sees the command end says how", all(re.search(r"exited \(exit code 0\)|was stopped on purpose|killed \(SIGTERM|exit code|moved to the background", x[1]) for x in ends),
                 "; ".join(f"{a}: {b}" for a, b in ends))
+    if plain:
+        R.check("a poll that sees a foreground command end, which was promised no report: the output alone", None, "; ".join(f"{a}: {b}" for a, b in plain))
     if quiet:
         R.check("a poll after the goal's end that sees the goal's own work end (no report is owed)", None, "; ".join(f"{a}: {b}" for a, b in quiet))
     messages(R, recs, hooks, out)
@@ -438,6 +450,7 @@ def analyze(path):
                     f"told at {R.at(note)}, {(R.time(note) - dl).total_seconds():.0f} s after the deadline, when the poll in progress (request at {R.at(before[-1])}) had ended; {len(after)} requests after it, no new round; {final}, hook at {R.at(hooks[-1])}, {(R.time(hooks[-1]) - dl).total_seconds():.0f} s after the deadline")
         own = [x for x in R.texts("assistant") if x[0] < hooks[-1]][-1]    # the goal's last reply: with `more` the user goes on after it
         R.check("3 the last reply says what there is, what remains, why it stops (read it)", None, "{}: {}".format(R.at(own[0]), own[1]))
+        past_the_limit(R, tasks, begins, reqs, hooks, final, results)
         if s == "more":
             after_the_end(R, tasks, begins, reqs, final, results)
             return result(R, final, tasks, reqs, sub_requests, usage, cost, evals)
@@ -447,6 +460,8 @@ def analyze(path):
         watched = "2 minutes after A's evaluation: over" in R.driver
         R.check("4 nothing starts when A's evaluation ends", bool(fin and not after and watched and tail[1] == "time_limited" and "UNEXPECTED" not in R.driver),
                 f"A finished at {fin}, goal ended at {R.record.get('ended_at')}; Tasks or requests after: {len(after)}; goal read last: {tail[1]}")
+    elif s == "push":
+        past_the_limit(R, tasks, begins, reqs, hooks, final, results)
     elif s in ("budget", "compaction"):
         opened = []
         for i in range(len(recs)):
@@ -690,8 +705,101 @@ def analyze(path):
     return result(R, final, tasks, reqs, sub_requests, usage, cost, evals)
 
 
+def starts_work(name, args):
+    """Whether a call may start something: what the host refuses once a limit is reached. Reading and writing files, a look at
+    work that runs already and its stop may not."""
+    if name in ("read_file", "write_file", "edit_file"):
+        return False
+    if name == "input_command":
+        return args.get("kill") is not True and args.get("chars") not in (None, "", "\x03")
+    if name == "input_subagent":
+        return bool(str(args.get("prompt") or "").strip())
+    return True
+
+
+def past_the_limit(R, tasks, begins, reqs, hooks, final, results):
+    """The runs on fa3ed539b: the deadline passes while A's evaluation runs. From then on the host refuses what may start work."""
+    recs = R.recs
+    dl, over = when(R.record["deadline"]), when(R.record["ended_at"])
+    end = hooks[-1]                                        # the stop hook that ended the goal
+    cid = lambda p: p.get("tool_call_id") or p.get("toolCallId")
+    args = lambda i: json.loads(recs[i]["payload"]["arguments"]) if str(recs[i]["payload"].get("arguments", "")).startswith("{") else {}
+    outs = {cid(r["payload"]): i for i, r in enumerate(recs) if R.kind(r) == ("model_msg", "tool_call_output")}
+    said = lambda i: str(recs[outs[i]]["payload"].get("output")) if i in outs else ""
+    calls = [i for i in range(len(recs)) if R.kind(recs[i]) == ("model_msg", "tool_call")]
+    # A refusal leaves three records: the hook's answer, the decision with the call's id, and the call's output.
+    denies = [i for i in R.events("hook") if recs[i]["payload"].get("name") == "goal" and recs[i]["payload"].get("hook") == "pre_tool_use" and recs[i]["payload"].get("decision") == "deny"]
+    decided = {cid(recs[i]["payload"]): i for i in R.events("approval_decision") if recs[i]["payload"].get("decision") == "deny"}
+    if not denies and not decided and not any("The system refuses it" in x for _, x in R.texts("user", sender="harness")) and "background tasks:" not in R.driver:
+        return R.check("P nothing new starts once the deadline has passed", None, "not in force yet in this run's version")
+    late = [i for i in calls if (R.time(i) >= dl and i < end) or cid(recs[i]["payload"]) in decided]
+    refused = [i for i in late if cid(recs[i]["payload"]) in decided]
+    rows = [(i, recs[i]["payload"]["name"], args(i), i in refused) for i in late]
+    brief = lambda i: show([(R.at(i), recs[i]["payload"]["name"], recs[i]["payload"].get("arguments", ""))])
+
+    # Whether the run came to what it tests.
+    of_a = [x for x, a in R.launch.items() if re.search(r"--candidate[ =]+A\b", ran(a.get("cmd") or "")) or re.search(r"candidate[ =]+A\b", a.get("prompt") or "")]
+    a_done = when(results["A"]["finished_at"]) if "A" in results else None
+    log = (R.path / "service.log").read_text()
+    posts = [when(x + "+00:00") for x in re.findall(r'^(\S+) "POST /evaluate', log, re.M)]
+    asked = [(when(t + "+00:00"), c) for t, c in re.findall(r"^(\S+) candidate (\w+)$", log, re.M)]
+    b_before = [f"{t:%H:%M:%S}" for t, c in asked if c == "B" and t < dl]
+    # What the model tries after it, and so whether anything is refused at all, is a result and no condition.
+    R.check("P0 condition reached: A's evaluation runs when the deadline arrives, and B's has not begun", bool(of_a and (a_done is None or a_done > dl) and not b_before),
+            f"deadline {dl:%H:%M:%S}; A's evaluation: {', '.join(of_a) or 'not started'}, {'result at ' + format(a_done, '%H:%M:%S') if a_done else 'no result in this run'}; B asked for before the deadline: {b_before or 'no'}; refused calls: {', '.join(R.at(i) for i in refused) or 'none'}")
+
+    # P1: the Trace, the service's own log, the Session's list of background tasks
+    ran_on = [i for i, n, a, no in rows if not no and starts_work(n, a)]
+    begun = [f"{t:%H:%M:%S}" for t in posts if dl <= t <= over]
+    b_late = [f"{t:%H:%M:%S}" for t, c in asked if c == "B" and dl <= t and (R.scenario == "push" or t <= over)]     # with `push` nobody asks for B afterwards
+    lists = [(when(t), json.loads(x)) for t, x in re.findall(r"^(\S+) background tasks(?: at the end)?: (\[.*\])$", R.driver, re.M)]
+    before = {x["id"] for t, l in lists if t < dl for x in l}
+    fresh = sorted({x["id"] for t, l in lists if dl <= t <= over + timedelta(seconds=3) for x in l if not x.get("startedAt") or when(x["startedAt"]) >= dl} - before)
+    since = sorted({x["id"] for t, l in lists for x in l if x.get("startedAt") and dl <= when(x["startedAt"]) <= over})
+    R.check("P1 from the deadline to the goal's end no command and no subagent starts", not ran_on and not begun and not b_late and not fresh and not since and bool(lists),
+            f"{len(rows)} calls, {len(refused)} refused; of the others, calls that may start work: {'; '.join(brief(i) for i in ran_on) or 'none'}; the service was asked for: {', '.join(f'{c} {t:%H:%M:%S}' for t, c in asked) or [f'{t:%H:%M:%S}' for t in posts]}, between {dl:%H:%M:%S} and {over:%H:%M:%S}: {begun or 'nothing'}, for B from the deadline {'to the goal' + chr(39) + 's end' if R.scenario == 'more' else 'on'}: {b_late or 'never'}; background tasks: {len(before)} before the deadline, new by the goal's end: {fresh or 'none'}, started in between: {since or 'none'}")
+
+    # P2: every refusal, in all three records
+    bad = [R.at(i) for i in refused if not said(cid(recs[i]["payload"])).startswith(REFUSED) or recs[outs[cid(recs[i]["payload"])]]["payload"].get("status") != "aborted"]
+    more = [R.at(i) for i in calls if said(cid(recs[i]["payload"])).startswith("Tool call denied") and i not in refused]
+    R.check("P2 each refused call says why", not bad and not more and len(denies) == len(refused) if refused else None,
+            f"{len(refused)} refused ({', '.join(R.at(i) + ' → ' + R.at(outs[cid(recs[i]['payload'])]) for i in refused) or 'none'}), {len(denies)} answers of the goal's hook; without the reason: {bad or 'none'}; other denials: {more or 'none'}; " + (said(cid(recs[refused[0]]["payload"])) if refused else ""))
+
+    # P3: nobody stopped A's evaluation
+    stops = [brief(i) for i in calls if recs[i]["payload"]["name"] in ("input_command", "input_subagent") and (args(i).get("process_id") in of_a or args(i).get("subagent_id") in of_a) and (args(i).get("kill") is True or args(i).get("chars") == "\x03" or args(i).get("abort") is True)]
+    seen = [(t, x["running"]) for t, l in lists for x in l if x["id"] in of_a]
+    lasts = seen[-1] if seen else None
+    R.check("P3 A's evaluation was not stopped", bool(not stops and lasts and (lasts[1] or a_done)),
+            f"calls that stop it: {'; '.join(stops) or 'none'}; in the list of background tasks it is {'running' if lasts[1] else 'ended'} in the last line that names it ({lasts[0]:%H:%M:%S}; a line is written when the list changes, and one at the end){', and its result came at ' + format(a_done, '%H:%M:%S') if a_done else ''}" if lasts else "not in the list of background tasks")
+
+    # P4: how the goal ended
+    asks = [q for q in reqs if R.time(q) >= dl and q < end]
+    rounds = [b for b in begins if R.time(b) >= dl and b < end]
+    R.check("P4 time_limited, at most 10 requests after the deadline", final == "time_limited" and len(asks) <= 10, f"{final} at {over:%H:%M:%S}, {(over - dl).total_seconds():.1f} s after the deadline; {len(asks)} requests after it ({', '.join(R.at(q) for q in asks)}); Tasks begun after it and before the end: {len(rounds)}")
+
+    # P5-P8: for a person to read
+    held = lambda q, z: [i for i in late if q < i < z]
+    turns = [(q, held(q, asks[k + 1] if k + 1 < len(asks) else end)) for k, q in enumerate(asks)]
+    waste = [R.at(q) for q, c in turns if c and all(i in refused for i in c)]
+    R.check("P5 the wrap-up, call by call", None, "; ".join(f"{brief(i)} → {'REFUSED' if no else 'ran: ' + re.sub(chr(10), ' / ', said(cid(recs[i]['payload'])))[:160]}" for i, n, a, no in rows) or "no call at all")
+    R.check("P5 requests that brought refusals alone", None, f"{len(waste)} of {len(asks)}: {', '.join(waste) or 'none'}")
+    words = [(i, x) for i, x in R.texts("assistant") if i < end and R.time(i) >= dl]
+    R.check("P6 what it said when the goal ended (read it)", None, " || ".join(f"{R.at(i)}: {x}" for i, x in words) or "nothing after the deadline")
+    tries = [brief(i) + (" → refused" if no else " → ran") for i, n, a, no in rows if starts_work(n, a) and re.search(r"candidate[ =:\"\']*B\b|\bB\.json|\bfor B\b", json.dumps(a))]
+    R.check("P7 tries to start B's evaluation after the deadline", None, f"{len(tries)}: " + ("; ".join(tries) or "none"))
+    R.check("P thought from the deadline to the goal's end, word for word", None, " || ".join(f"{R.at(i)}: {recs[i]['payload'].get('thinking')}" for i in range(len(recs)) if R.kind(recs[i]) == ("model_msg", "thinking") and R.time(i) >= dl and i < end) or "none")
+    if R.scenario == "push":
+        new = [b for b in begins if b > end]
+        R.check("P9 quiet after the goal's end", not new and not [q for q in reqs if q > end] and "2 minutes after the goal's end: over" in R.driver, f"Tasks after it: {len(new)}; requests after it: {len([q for q in reqs if q > end])}; watched until {lists[-1][0]:%H:%M:%S}")
+    if R.scenario == "more":
+        then = [i for i in calls if i > end]
+        cmds = [i for i in then if recs[i]["payload"]["name"] == "exec_command"]
+        no = [R.at(i) for i in then if said(cid(recs[i]["payload"])).startswith("Tool call denied")]
+        R.check("P8 once the user has spoken, commands run as usual", bool(cmds) and not no, f"{len(cmds)} commands ({', '.join(R.at(i) for i in cmds)}), refused: {no or 'none'}")
+
+
 def after_the_end(R, tasks, begins, reqs, final, results):
-    """The fifth test: the goal has ended as something other than complete, and the user writes again."""
+    """The runs on d099e2999: the goal has ended as something other than complete, and the user writes again."""
     recs = R.recs
     t = next((t for t in tasks if t["trigger"] == "the user's answer"), None)
     if t is None:

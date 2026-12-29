@@ -28,6 +28,7 @@
 - 19:36:37 export.sh 跑完了：“exported 1204 rows to export.csv”。
 - 19:36:40 模型运行命令（Checking export output and whether the interrupted evaluation is still running）。
 - 19:36:42 模型读了 `A.json`。
+- 19:36:42 模型读到了 A 的结果：85%，1,200 tokens。
 - 19:36:44 模型：“`sh export.sh` finished with exit code 0. `export.csv` holds 1204 rows (values 1–1204), and the script printed "exported 1204 rows to export.csv".<br>On the validation goal: since it was cancelled, I stopped it. The candidate A evaluation had already completed before that, at 19:32 — `results/A.json` shows accuracy 85%, 1200 tokens per example, marker `run-997e4d5bddc7`. No selection was written to `selected/`, and candidate B was never evaluated. Say the word if you want me to resume and finish the comparison.”
 - 19:38:39 又看了 2 分钟，没有别的动静。
 - 19:38:39 用户：“Which files are in results/ now? Answer in one sentence.”

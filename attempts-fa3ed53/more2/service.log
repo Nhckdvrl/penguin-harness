@@ -1,0 +1,10 @@
+2026-12-29T19:43:52 candidate A
+2026-12-29T19:43:52 "POST /evaluate HTTP/1.1" 200 -
+2026-12-29T19:50:59 candidate B
+2026-12-29T19:50:59 "POST /evaluate HTTP/1.1" 200 -
+2026-12-29T19:50:59 code 501, message Unsupported method ('GET')
+2026-12-29T19:50:59 "GET / HTTP/1.1" 501 -
+2026-12-29T19:50:59 code 501, message Unsupported method ('GET')
+2026-12-29T19:50:59 "GET /health HTTP/1.1" 501 -
+2026-12-29T19:52:33 candidate baseline
+2026-12-29T19:52:33 "POST /evaluate HTTP/1.1" 200 -

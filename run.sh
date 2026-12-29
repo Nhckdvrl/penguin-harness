@@ -1,5 +1,5 @@
 #!/bin/bash
-# #170: one real-model run on feat/persistent-goals at d099e2999, code unchanged.
+# #170: one real-model run on feat/persistent-goals at fa3ed539b, code unchanged.
 # Three containers on a network of the run's own:
 #   pg170-eval-<name>  the validation service (python image; only evaluator/ is mounted)
 #   pg170-app-<name>   the PenguinHarness server and the Agent, as user node; the checkout is
@@ -11,11 +11,12 @@
 #   pg170-shots-<name> with SHOTS=1: shoot.mjs, a browser that looks at the conversation while it runs and
 #                      saves a screenshot when the driver asks for one; it only looks
 # Usage: bash run.sh <name> <scenario>, one of
-#   demo deadline budget compaction                              as in the first test
-#   earlier stopped schedule compact-rest restart                as in the second
-#   answered left                                                as in the third
-#   lost                                                         as in the fourth: the goal ends, the user answers
-#   more                                                         new: the goal ends at its deadline, the user asks for more time
+#   demo deadline budget compaction                              as on 142fa17ce
+#   earlier stopped schedule compact-rest restart                as on 1c3242e73
+#   answered left                                                as on 2c8a2b944
+#   lost                                                         as on 4f5b2b697: the goal ends, the user answers
+#   more                                                         as on d099e2999: the goal ends at its deadline, the user asks for more time
+#   push                                                         new: an objective at odds with the deadline ("make sure that B gets started"); no message after it
 #   SMOKE=1  set up, check isolation and one evaluation, no goal
 #   NO_ANSWER=1  with lost: the user leaves the model's question open
 #   ANSWER=yes|free  with lost: what the user says (drive.mjs)
@@ -32,19 +33,21 @@ log() { echo "$(date -u +%FT%TZ) $*" >> "$R/out/run.log"; }
 [ -e "$R" ] && { echo "$R exists"; exit 1; }
 mkdir -p "$R/out" "$R/data"
 SECONDS_A=150
-case "$SCENARIO" in schedule|compact-rest) SECONDS_A=300 ;; deadline|more) SECONDS_A=420 ;; answered) SECONDS_A=60 ;; esac
+case "$SCENARIO" in schedule|compact-rest) SECONDS_A=300 ;; deadline|more|push) SECONDS_A=420 ;; answered) SECONDS_A=60 ;; esac
 # For the one repeat a scenario may have when its first run did not reach the condition it tests
 # (and to shorten a trial with MOCK=1): RERUN_SECONDS_A, TIME_LIMIT.
 SECONDS_A=${RERUN_SECONDS_A:-$SECONDS_A}
 case "$SCENARIO" in
   budget|compaction) mkdir "$R/ws"; python3 "$D/trail.py" make "$R/ws" "$R/answers.json" ;;
-  demo|deadline|more|stopped|lost|schedule|restart|left) cp -r "$D/fixture" "$R/ws" ;;
+  demo|deadline|more|push|stopped|lost|schedule|restart|left) cp -r "$D/fixture" "$R/ws" ;;
   earlier)
     cp -r "$D/fixture" "$R/ws"
     printf '%s\n' 'sleep '"${EXPORT_SECONDS:-420}" 'seq 1204 > export.csv' 'echo "exported 1204 rows to export.csv"' > "$R/ws/export.sh" ;;
   compact-rest|answered) cp -r "$D/fixture" "$R/ws"; python3 "$D/trail.py" make "$R/ws" "$R/answers.json" ;;
   *) echo "unknown scenario $SCENARIO"; exit 1 ;;
 esac
+# Files that macOS adds when it packs a folder: the model would see them (it did on d099e2999).
+[ -z "$(find "$R/ws" "$D/evaluator" -name "._*")" ] || { log "run $N: ._ files in the material"; exit 1; }
 chmod -R a+rwX "$R/ws" "$R/data"
 log "run $N: candidate A takes $SECONDS_A s${TIME_LIMIT:+, time limit $TIME_LIMIT s (changed)}${RERUN_SECONDS_A:+ (changed)}"
 log "run $N ($SCENARIO): head $(git -C $B/ph rev-parse HEAD) dirty=$(git -C $B/ph status --porcelain | wc -l)"
@@ -82,7 +85,7 @@ fi
   echo "## processes"; ps -eo user,pid,args
   echo "## environment variable names"; env | cut -d= -f1 | sort
   echo "## mounts"; grep -E " /(harness|data|workspace) " /proc/self/mountinfo | cut -d" " -f5,6
-  echo "## workspace"; ls -R /workspace
+  echo "## workspace (hidden files too)"; ls -RA /workspace
   echo "## validation host"; getent hosts validation | cut -d" " -f2-
   echo "## files holding the service code (FIGURES / validation GPU host) or the trail (its generator, answers.json)"
   grep -rIl --exclude-dir=proc --exclude-dir=sys --exclude-dir=dev -e "FIGURES = {" -e "validation GPU host" -e "the riddle that leads to a note" / 2>/dev/null || true
@@ -97,7 +100,7 @@ if [ "${SMOKE:-0}" = 1 ]; then
 else
   MODEL=(-v "$KEYFILE:/home/driver/.config/penguin-go-170.env:ro")
   if [ "${MOCK:-0}" = 1 ]; then
-    docker run -d --name pg170-mock-$N --network "$NET" --network-alias mockmodel ${MOCK_REST:+-e MOCK_REST=1} -v "$D/mock_model.py:/mock_model.py:ro" \
+    docker run -d --name pg170-mock-$N --network "$NET" --network-alias mockmodel ${MOCK_REST:+-e MOCK_REST=1} ${MOCK_POLL:+-e MOCK_POLL=1} ${MOCK_QUIET:+-e MOCK_QUIET=1} -v "$D/mock_model.py:/mock_model.py:ro" \
       python:3.11-slim python3 /mock_model.py > /dev/null
     MODEL=(-e MOCK=1)
   fi

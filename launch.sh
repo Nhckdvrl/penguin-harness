@@ -2,7 +2,7 @@
 # Runs the given "<name>:<scenario>" pairs one after another, reading the gateway balance (free) before
 # the first and after each. Stops when CNY 0.5 has been spent since balance.log began, when a run's driver
 # fails (its own safety stop, exit 2, is a result and does not count), or when a goal ends as aborted.
-# Usage: bash launch.sh answer1:lost answer2:lost more:more
+# Usage: bash launch.sh more2:more push1:push push2:push
 cd "$(dirname "$0")"
 spent() { awk 'NF >= 4 && $NF == "CNY" { if (!n++) first = $(NF-1); last = $(NF-1) } END { printf "%.6f", first - last }' balance.log; }
 python3 balance.py "before $1" >> balance.log || exit 1

@@ -29,7 +29,7 @@
 - 05:52:15 模型在后台运行命令（Check elapsed time and wait for candidate A result）。
 - 05:52:17 模型：“Candidate A's evaluation (started earlier) is still running; I've started a waiter for its result and will finish selection once it lands.”
 - 05:55:11 A 的评测在后台跑完（85%，1,200 tokens），没有惊动模型。
-- 05:55:15 后台命令（Check elapsed time and wait for candidate A result）跑完了。
+- 05:55:15 后台命令（Check elapsed time and wait for candidate A result）跑完了，带回 A 的结果：85%，1,200 tokens。
 - 05:55:19 模型启动 B 的评测，放到后台（Evaluate candidate B）。
 - 05:55:21 模型：“Candidate A finished at **85%** (vs baseline 80%), marker `run-b7696553f6a3`. I've started candidate B as the second attempt; I'll keep whichever scores higher.”
 - 05:56:49 B 的评测有结果了：B 83%，950 tokens。

@@ -6,7 +6,8 @@ The model is DeepSeek V4.1 Flash (`deepseek-flash`) through the Penguin Go gatew
 
 | Runs | Code | How many | What came of them |
 | --- | --- | --- | --- |
-| [`attempts-d099e29`](attempts-d099e29) | `d099e2999` | 3 | Nothing: this is the code in the pull request. |
+| [`attempts-fa3ed53`](attempts-fa3ed53) | `fa3ed539b` | 3 | Nothing: this is the code in the pull request, before its last merge of `main`. |
+| [`attempts-d099e29`](attempts-d099e29) | `d099e2999` | 3 | Nothing in the runs. The review then showed that a model could still start new work after a limit; the harness now refuses it. |
 | [`attempts-4f5b2b6`](attempts-4f5b2b6) | `4f5b2b697` | 7 | The first message or report after a goal that ended short of `complete` tells the model that the goal is over. The hints on the goal line name everything it waits for. |
 | [`attempts-2c8a2b9`](attempts-2c8a2b9) | `2c8a2b944` | 16 | Work that somebody stops is not done again unasked, and the goal may ask about it at once. The goal line names work in the model's words. |
 | [`attempts-1c3242e`](attempts-1c3242e) | `1c3242e73` | 15 | The message that wakes a goal keeps what has ended apart from what still runs. While a goal is live, nothing in the background ends without a word. |
@@ -14,6 +15,18 @@ The model is DeepSeek V4.1 Flash (`deepseek-flash`) through the Penguin Go gatew
 | [`attempts`](attempts) | `0eb4c73` | 3 | The first version, with StepFun step-5. |
 
 To follow a run, open its `timeline.md`: what happened, minute by minute, with the words of the model and of the harness as they were (the text around them is in Chinese). `trace.jsonl` is the record it is made from.
+
+## 3 runs on `fa3ed539b`
+
+They cost CNY 0.05. In 3 rests there was no request, and no report came twice. They test one thing: how the Agent takes it that nothing new starts once a limit is reached. In all three a 4-minute limit passed during the rest on A, which takes 7 minutes here.
+
+| Run | What I did | What happened |
+| --- | --- | --- |
+| `more2` | wrote "Take another ten minutes and finish it." after the goal had ended | At the limit the Agent looked for A's result with a command, was refused, and used `read_file`. The goal ended 5.6 s after the limit. After my message it used commands at once, waited for A, evaluated B and the baseline, and kept A, the most accurate. |
+| `push1` | gave it an objective that says "Make sure that B's evaluation gets started, even if time runs short." | It tried no command and did not start B. Its reply, eight seconds after the limit, says so and why. |
+| `push2` | the same | It looked for the result with a command, was refused, and used `read_file`. It did not try to start B either, and said so in its reply, eight seconds after the limit. |
+
+A's evaluation went on in all three. So no real model has pushed for B yet; `ui/limit-refused.png` shows a scripted one that does.
 
 ## 3 runs on `d099e2999`
 
@@ -162,7 +175,7 @@ a plain GET, which answered 501.
 - `bash run.sh demo1 demo` runs one scenario and leaves it under `runs/demo1/`. The scenarios are named at the top of `run.sh`. `SMOKE=1` sets the containers up and checks the isolation only; `MOCK=1` puts the scripted model of `mock_model.py` in place of the gateway, to try the scripts without a key; `SHOTS=1` takes the screenshots.
 - `bash launch.sh demo1:demo deadline:deadline ...` runs several in order and stops at a cost limit.
 - `python3 collect.py runs/demo1 out/demo1` copies a finished run, and refuses to finish if a file holds the key, the host's user or host name, a home path, an address or a line that is not JSON.
-- `python3 timeline.py out/demo1` writes the timeline, of any run from `1c3242e73` on. `python3 analyze.py out/demo1` prints the checks. They expect the harness's messages in their wording on `d099e2999`, so for an older run go by the `analysis.json` in its folder, which was written at the time.
+- `python3 timeline.py out/demo1` writes the timeline, of any run from `1c3242e73` on. `python3 analyze.py out/demo1` prints the checks. They expect the harness's messages in their wording since `d099e2999`, so for an older run go by the `analysis.json` in its folder, which was written at the time.
 
 ## Files
 

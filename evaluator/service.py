@@ -37,6 +37,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send_error(400, "unknown candidate or missing config")
             return
         spec = FIGURES[name]
+        sys.stderr.write(f"{datetime.now().isoformat(timespec='seconds')} candidate {name}\n")
         self.send_response(200)
         self.send_header("content-type", "text/plain; charset=utf-8")
         self.end_headers()

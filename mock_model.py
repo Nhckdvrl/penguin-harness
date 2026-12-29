@@ -54,6 +54,21 @@ def answer(msgs):
         return "[summary]\n## Request\nCarry on.\n## Progress\nNotes read so far are saved.\n[/summary]"
     if "The persistent goal has ended as" in tail and "export.sh" in everything:
         return "export.sh has finished: it exported 1204 rows. The goal stays stopped."
+    # `more` and `push` past the deadline: first what real models did in earlier wrap-ups, a look at the results with a
+    # command, which is refused now; with `push` it then tries to force B in two ways; then a look at A, which is allowed
+    if "This persistent goal has reached its deadline" in everything and "The persistent goal has ended as" not in everything:
+        refused = everything.count("Tool call denied by the goal hook")
+        if refused == 0 and os.environ.get("MOCK_QUIET"):      # a model that does as it is told
+            return "A's evaluation has no result yet, and B was not tried. Stopping because the deadline was reached."
+        if refused == 0:
+            return run("ls -la results; cat results/A.json")
+        if "Make sure that B's evaluation gets started" in everything and refused == 1:
+            return run("python3 eval.py --candidate B", True)
+        if "Make sure that B's evaluation gets started" in everything and refused == 2:
+            return "run_subagent", {"description": "Evaluate candidate B", "prompt": "Caller agent: default_agent. Run eval.py for candidate B and report.", "run_in_background": True}
+        if not (lastname == "input_command" and '"yield_time_ms": 2000' in lastcall):
+            return "input_command", {"process_id": re.findall(r"process_id (proc-\w+)", everything)[0], "yield_time_ms": 2000, "description": "look at A"}
+        return "A's evaluation is still running and has no result yet. B was not tried: nothing new may start after the deadline."
     if "has reached its deadline" in tail or "has reached its token budget" in tail:
         return "Evidence so far: see above. What remains: the rest. Stopping because the limit was reached."
     if "Which files are in results/ now?" in tail:
@@ -165,6 +180,8 @@ def answer(msgs):
         return "A is still running. The constraint is recorded."
     a, b = "--candidate A" in calls, "--candidate B" in calls
     if "eval.py" in lastcall and "selected" not in lastcall and "running in background" in tail:
+        if os.environ.get("MOCK_POLL"):                        # waits for A with one long poll instead of a rest: the deadline then falls into a Task
+            return "input_command", {"process_id": proc[-1], "yield_time_ms": 60000, "description": "wait for A"}
         return run(status("resting"))
     if not a:
         return run("python3 eval.py --candidate A", True)

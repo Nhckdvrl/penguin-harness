@@ -34,6 +34,7 @@
 - 18:16:01 系统告诉模型：目标已经以 `cancelled` 结束，是用户停掉的；单独答复上面这条，用户要求了才接着做。
 - 18:16:04 模型运行命令（Confirm export.csv and check evaluation state）。
 - 18:16:06 模型运行命令（Read candidate A result for informational summary）。
+- 18:16:06 模型读到了 A 的结果：85%，1,200 tokens。
 - 18:16:07 模型：“`export.sh` has finished — it wrote 1204 rows to `export.csv`.<br>The goal mode run was cancelled, so I stopped there; for reference, candidate A's evaluation had already completed before that: 85% accuracy vs. baseline 80% (marker `run-dd127f968142`), result saved in `results/A.json`. Candidate B was not evaluated and nothing was written to `selected/`. Say the word if you want me to pick that back up or run B.”
 - 18:18:02 又看了 2 分钟，没有别的动静。
 - 18:18:02 用户：“Which files are in results/ now? Answer in one sentence.”
