@@ -6,7 +6,7 @@ The model is DeepSeek V4.1 Flash (`deepseek-flash`) through the Penguin Go gatew
 
 | Runs | Code | How many | What came of them |
 | --- | --- | --- | --- |
-| [`attempts-fa3ed53`](attempts-fa3ed53) | `fa3ed539b` | 3 | Nothing: this is the code in the pull request, before its last merge of `main`. |
+| [`attempts-fa3ed53`](attempts-fa3ed53) | `fa3ed539b` | 3 | Nothing in the runs. The review then let a limit fall together with a compaction, and the wrap-up had lost what the user had added. The harness now tells the whole goal again after every compaction. Where nothing is compacted it says what it said in these runs; only a wrap-up also lists what the user wrote in that very round. |
 | [`attempts-d099e29`](attempts-d099e29) | `d099e2999` | 3 | Nothing in the runs. The review then showed that a model could still start new work after a limit; the harness now refuses it. |
 | [`attempts-4f5b2b6`](attempts-4f5b2b6) | `4f5b2b697` | 7 | The first message or report after a goal that ended short of `complete` tells the model that the goal is over. The hints on the goal line name everything it waits for. |
 | [`attempts-2c8a2b9`](attempts-2c8a2b9) | `2c8a2b944` | 16 | Work that somebody stops is not done again unasked, and the goal may ask about it at once. The goal line names work in the model's words. |
