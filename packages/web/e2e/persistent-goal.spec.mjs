@@ -12,6 +12,7 @@
  * - Given long names and figures, the line keeps the objective readable at every width, and leaves
  *   out the figures in a narrow column. A tap on its details opens the rounds, the Tokens, the time
  *   and all the awaited work.
+ * - Given long settings on a small phone, they stay clear of the × that leaves goal mode.
  */
 import { test, expect } from "@playwright/test";
 import { watchSocket } from "./api-socket.mjs";
@@ -55,14 +56,14 @@ async function openConversation(page, user) {
 }
 
 /** Makes the goal on the chip, which has the defaults, persistent with a budget and a time limit. */
-async function setPersistent(page) {
+async function setPersistent(page, budget = "15000", timeLimit = "1h") {
   await page.getByRole("button", { name: "预算不限", exact: true }).click();
-  await page.locator("#goal-budget-input").fill("15000");
+  await page.locator("#goal-budget-input").fill(budget);
   await page.getByRole("switch", { name: "持续" }).click();
   await expect(page.locator("#goal-time-limit-input")).toHaveValue("");
-  await page.locator("#goal-time-limit-input").fill("1h");
+  await page.locator("#goal-time-limit-input").fill(timeLimit);
   await page.locator("#goal-time-limit-input").press("Enter");
-  await expect(page.getByRole("button", { name: "预算 15k，持续 1h" })).toBeVisible();
+  await expect(page.getByRole("button", { name: `持续 ${timeLimit}` })).toBeVisible();
 }
 
 /** Starts the objective as a persistent goal and returns its line once it rests. */
@@ -206,5 +207,18 @@ test.describe("on a touch screen", () => {
       await page.getByPlaceholder(/输入消息/).tap();
       await expect(details).toBeHidden();
     }
+  });
+
+  test("long settings stay clear of the goal chip's × on a small phone", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openConversation(page, "smallphone");
+    const ta = page.getByPlaceholder(/输入消息/);
+    await ta.fill("/goal");
+    await ta.press("Enter");
+    await setPersistent(page, "1500k", "12h30m");
+    const settings = page.getByRole("button", { name: "预算 1.5M，持续 12h30m" });
+    const leave = page.getByRole("button", { name: "退出目标模式" });
+    const { x, width } = await settings.boundingBox();
+    expect(x + width).toBeLessThanOrEqual((await leave.boundingBox()).x);
   });
 });

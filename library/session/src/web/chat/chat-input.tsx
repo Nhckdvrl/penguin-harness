@@ -2399,7 +2399,7 @@ export function ChatInput({
           aria-label={goalSummary}
           aria-expanded={goalBudgetOpen}
           onClick={() => setGoalBudgetEditorOpen(!goalBudgetOpen)}
-          className="flex h-5 min-w-0 items-center gap-1 rounded px-1.5 text-xs text-gray-600 transition-colors duration-150 hover:bg-white/80 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
+          className="flex h-5 min-w-0 max-w-full items-center gap-1 rounded px-1.5 text-xs text-gray-600 transition-colors duration-150 hover:bg-white/80 hover:text-gray-900 dark:text-gray-300 dark:hover:bg-gray-700 dark:hover:text-white"
         >
           <span className="truncate">{goalSummary}</span>
           <ChevronDown size={ICON_SIZE.caretDense} />
