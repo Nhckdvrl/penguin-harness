@@ -182,7 +182,7 @@ a plain GET, which answered 501.
 - In each run: the Trace (`trace.jsonl`, or `trace-001.jsonl` and on), a subagent's Trace (`subagent-1.jsonl` and on), the goal's files `GOAL.json` and `GOAL.record.json`, `driver.log`, `run.log`, `isolation.txt`, `analysis.json` with every check and its lines, `messages.md` with what the harness told the model, `timeline.md`, `screenshots/`, and what the run left: `results/` and `selected/`, `verdict.txt`, or `words.txt` with `answers.json`.
 - `fixture/`: the Workspace of the demonstration. `trail.py` makes the longer job: 16 notes, each naming the next by a riddle, and 20 that lead nowhere.
 - `evaluator/`: the validation service. A's evaluation takes 150 s unless `run.sh` says otherwise.
-- `ui/`: `goal-line-widths.png` is the goal line as it is now, from a wide window down to a phone. `limit-refused.png` is a goal past its Token budget whose model, a scripted one, goes on to evaluate candidate B, first with a command and then with a subagent: the harness refuses both. The other screenshots are from an earlier UI review in Playwright Chromium, against the real server and the e2e mock model.
+- `ui/`: `goal-line-before-after.png` is the goal line as it is now, beside what it was until `38c5ecbbe`, in three window widths, for a goal with made-up figures. `goal-line-widths.png` is an earlier look at the same. `limit-refused.png` is a goal past its Token budget whose model, a scripted one, goes on to evaluate candidate B, first with a command and then with a subagent: the harness refuses both. The other screenshots are from an earlier UI review in Playwright Chromium, against the real server and the e2e mock model.
 
 ## The first version's runs
 
