@@ -7,8 +7,11 @@
  *   still does. The hints on what it waits for and on the state name the service as well.
  * - Given the goal at rest, the goal line's stop ends it as cancelled, with no further model
  *   request; a reload still says so, until the person writes again.
+ * - Given a goal that has ended on a page, or one left before it was sent, the next goal there
+ *   starts from the defaults: no budget, not persistent, no time limit.
  */
 import { test, expect } from "@playwright/test";
+import { watchSocket } from "./api-socket.mjs";
 import { provisionAndLogin } from "./auth.mjs";
 
 const BASE = process.env.BASE_URL;
@@ -18,10 +21,9 @@ const OBJECTIVE = "persistent goal test: improve validation accuracy";
 test.setTimeout(90_000);
 test.use({ actionTimeout: 10_000 });
 
-test("a persistent goal rests on its evaluation, survives a reload, and stops at rest", async ({
-  page,
-}) => {
-  await provisionAndLogin(page.request, "persistentgoal", "password123");
+/** Opens a new conversation on the mock model and returns its Session's id. */
+async function openConversation(page, user) {
+  await provisionAndLogin(page.request, user, "password123");
   const projectId = (await (await page.request.get(`${BASE}/api/projects`)).json()).projects[0]
     .projectId;
   const models = await page.request.put(`${BASE}/api/projects/${projectId}/models`, {
@@ -44,23 +46,39 @@ test("a persistent goal rests on its evaluation, survives a reload, and stops at
       data: { provider: "custom", modelId: "claude-4-8", approvalMode: "allow-all" },
     })
   ).json();
-  const sessionId = sess.session.sessionId;
+  await page.goto(`${BASE}/chat/${sess.session.sessionId}`);
+  await page.getByPlaceholder(/输入消息/).waitFor();
+  return sess.session.sessionId;
+}
 
-  await page.goto(`${BASE}/chat/${sessionId}`);
-  const ta = page.getByPlaceholder(/输入消息/);
-  await ta.waitFor();
-  await page.getByRole("button", { name: "更多输入方式" }).click();
-  await page.getByRole("button", { name: /^目标模式 / }).click();
-  await page.getByRole("button", { name: "预算不限" }).click();
+/** Makes the goal on the chip, which has the defaults, persistent with a budget and a time limit. */
+async function setPersistent(page) {
+  await page.getByRole("button", { name: "预算不限", exact: true }).click();
+  await page.locator("#goal-budget-input").fill("15000");
   await page.getByRole("switch", { name: "持续" }).click();
+  await expect(page.locator("#goal-time-limit-input")).toHaveValue("");
   await page.locator("#goal-time-limit-input").fill("1h");
   await page.locator("#goal-time-limit-input").press("Enter");
-  await expect(page.getByRole("button", { name: "预算不限，持续 1h" })).toBeVisible();
-  await ta.fill(OBJECTIVE);
-  await page.getByRole("button", { name: "发送" }).click();
+  await expect(page.getByRole("button", { name: "预算 15k，持续 1h" })).toBeVisible();
+}
 
+/** Starts the objective as a persistent goal and returns its line once it rests. */
+async function startPersistentGoal(page) {
+  await page.getByRole("button", { name: "更多输入方式" }).click();
+  await page.getByRole("button", { name: /^目标模式 / }).click();
+  await setPersistent(page);
+  await page.getByPlaceholder(/输入消息/).fill(OBJECTIVE);
+  await page.getByRole("button", { name: "发送" }).click();
   const line = page.locator(".ui-frame", { hasText: OBJECTIVE }).first();
   await expect(line.getByText("休眠中")).toBeVisible({ timeout: 30_000 });
+  return line;
+}
+
+test("a persistent goal rests on its evaluation, survives a reload, and stops at rest", async ({
+  page,
+}) => {
+  const sessionId = await openConversation(page, "persistentgoal");
+  const line = await startPersistentGoal(page);
   await expect(line.getByText("等待 sleep 120")).toBeVisible();
   await expect(line.getByText(/已用 .+ \/ 1h 00m/)).toBeVisible();
 
@@ -95,4 +113,31 @@ test("a persistent goal rests on its evaluation, survives a reload, and stops at
   await page.getByPlaceholder(/输入消息/).fill("thanks");
   await page.getByRole("button", { name: "发送" }).click();
   await expect(ended.getByText("已取消")).toBeHidden();
+});
+
+test("the next goal on the page takes no setting of the one before it", async ({ page }) => {
+  const socket = await watchSocket(page);
+  const sessionId = await openConversation(page, "nextgoal");
+  const ta = page.getByPlaceholder(/输入消息/);
+  const goalCommand = async () => {
+    await ta.fill("/goal");
+    await ta.press("Enter");
+  };
+  // Set, but left before it is sent: the command that enters goal mode also leaves it.
+  await goalCommand();
+  await setPersistent(page);
+  await goalCommand();
+
+  const line = await startPersistentGoal(page);
+  await line.getByRole("button", { name: "停止目标" }).click();
+  await expect(line.getByText("已取消")).toBeVisible();
+
+  await goalCommand();
+  await expect(page.getByRole("button", { name: "预算不限", exact: true })).toBeVisible();
+  const tasks = `/api/sessions/${sessionId}/tasks`;
+  socket.answer("POST", tasks, { status: 202, body: { sessionId } });
+  const sent = socket.nextCall((call) => call.method === "POST" && call.path === tasks);
+  await ta.fill("the next goal");
+  await page.getByRole("button", { name: "发送" }).click();
+  expect((await sent).body.goal).toEqual({ budget: -1 });
 });

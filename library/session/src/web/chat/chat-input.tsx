@@ -1272,8 +1272,12 @@ export function ChatInput({
       setGoalOn(on);
       setGoalBudgetOpen(false);
       setGoalBudgetDraft("");
+      setGoalTimeDraft("");
       if (on) {
+        // Every goal starts from the defaults, whatever the one before it was set to.
         setGoalBudgetText("");
+        setGoalPersistent(false);
+        setGoalTimeText("");
         setTarget(null);
         onHandoffTargetChange?.(null);
         setPendingModel(null);

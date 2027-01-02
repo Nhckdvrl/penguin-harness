@@ -151,7 +151,7 @@ A persistent goal is for an objective whose time is mostly spent waiting: a trai
 
 ### Start a persistent goal
 
-- **In the Web App:** on the goal chip, open the budget, turn on **Persistent**, and optionally enter a **Time limit** such as `2h` or `45m`. Leave it blank for no deadline.
+- **In the Web App:** on the goal chip, open the budget, turn on **Persistent**, and optionally enter a **Time limit** such as `2h` or `45m`. Leave it blank for no deadline. The settings are for this goal alone: the next one starts from the defaults.
 - **From the Server API:** send `POST /api/sessions/:id/tasks` with `{ input, goal: { budget, persistent: true, timeLimit } }`, where `timeLimit` is in seconds.
 
 The time limit fixes a deadline when the goal starts. Time spent resting counts, and sending a message does not move it.
