@@ -5585,6 +5585,10 @@ Example: Optimize the current app's interface so complete beginners with no tech
     goalElapsed: (elapsed: string, limit: string | null): string =>
       limit ? `${elapsed} of ${limit}` : `${elapsed} elapsed`,
     goalStop: "Stop goal",
+    /** The button that opens the goal line's details, and the labels in them that are the goal's own. */
+    goalDetails: "Goal details",
+    goalRounds: "Rounds",
+    goalWaiting: "Waiting for",
     linkMenu: {
       openExternal: "Open in system browser",
       openInNewTab: "Open in new tab",

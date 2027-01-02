@@ -7,27 +7,27 @@
  * goal has run against its limit, the total once it has ended, and carries a stop of its own,
  * which also ends a goal at rest: there is no run then for the composer's stop to interrupt. It
  * goes by the width of its own column, which a panel beside the chat can make narrow on a wide
- * screen: what the rest waits for outlasts the figures there. (Round inputs themselves render as
- * regular user messages with a harness-origin caption — see message-item.tsx; no goal-specific
- * message rendering remains.)
+ * screen: what the rest waits for outlasts the figures there, and a button opens them all in
+ * full. (Round inputs themselves render as regular user messages with a harness-origin caption —
+ * see message-item.tsx; no goal-specific message rendering remains.)
  */
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import {
+  GlyphIcon,
+  ICONS,
   InlineIconButton,
+  KeyValue,
+  KeyValueRow,
   Pill,
   Spinner,
   TranscriptNote,
+  usePortalPanel,
   type ToneName,
 } from "@prismshadow/penguin-ui";
 import { S, humanizeTokens, stopGoal, toastApiError } from "@prismshadow/penguin-web/internal";
 
-import {
-  GOAL_ICON,
-  UNLIMITED_BUDGET,
-  formatGoalDuration,
-  isGoalLive,
-  type GoalBannerState,
-} from "./goal-use";
+import { GOAL_ICON, formatGoalDuration, isGoalLive, type GoalBannerState } from "./goal-use";
 
 /** A run still going is neutral; one that ended reached its goal or stopped short of it. */
 const STATUS_TONE: Record<GoalBannerState["status"], ToneName> = {
@@ -53,6 +53,63 @@ function useNow(on: boolean, everyMs = 15_000): number {
   return now;
 }
 
+/** Panel geometry in real pixels: usePortalPanel clamps the left edge with this width. */
+const DETAILS_WIDTH = 264;
+/** Only decides whether the panel opens up or down: over the conversation, not over the composer. */
+const DETAILS_HEIGHT = 360;
+
+/**
+ * A persistent goal's facts in full, behind a button on its line. The line leaves some out in a
+ * narrow column and shortens what it waits for in any; the hints that say it whole need a pointer
+ * that hovers, which a finger does not.
+ */
+function GoalDetails({ children }: { children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const { triggerRef, panelRef, position } = usePortalPanel({
+    open,
+    onClose: () => setOpen(false),
+    estimatedHeight: DETAILS_HEIGHT,
+    panelWidth: DETAILS_WIDTH,
+  });
+  return (
+    <>
+      <InlineIconButton
+        ref={triggerRef}
+        label={S.chat.goalDetails}
+        aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
+        onClick={() => setOpen(!open)}
+        className="shrink-0"
+      >
+        <GlyphIcon d={ICONS.info} />
+      </InlineIconButton>
+      {open &&
+        position &&
+        createPortal(
+          <div
+            ref={panelRef}
+            id={panelId}
+            role="group"
+            aria-label={S.chat.goalDetails}
+            style={{
+              position: "fixed",
+              top: position.topPx,
+              bottom: position.bottomPx,
+              left: position.left,
+              width: DETAILS_WIDTH,
+              maxWidth: "calc(100vw - 32px)",
+            }}
+            className="anim-pop z-popover max-h-[70vh] overflow-y-auto rounded-md border border-line bg-overlay p-3 text-xs shadow-lg"
+          >
+            <KeyValue>{children}</KeyValue>
+          </div>,
+          document.body,
+        )}
+    </>
+  );
+}
+
 export function GoalStatusBanner({
   goal,
   sessionId = null,
@@ -65,20 +122,14 @@ export function GoalStatusBanner({
   const live = isGoalLive(goal);
   const now = useNow(persistent !== undefined && live);
   const [stopping, setStopping] = useState(false);
-  const tokens =
-    goal.budget > 0 && goal.budget !== UNLIMITED_BUDGET
-      ? `${humanizeTokens(goal.used)}/${humanizeTokens(goal.budget)}`
-      : humanizeTokens(goal.used);
-  const progress = S.chat.goalProgress(goal.rounds, tokens);
+  const used = humanizeTokens(goal.used);
+  const budget = goal.budget > 0 ? humanizeTokens(goal.budget) : null;
+  const progress = S.chat.goalProgress(goal.rounds, budget === null ? used : `${used}/${budget}`);
   const started = Date.parse(persistent?.startedAt ?? "");
   const deadline = Date.parse(persistent?.deadline ?? "");
   const until = live ? now : Date.parse(persistent?.endedAt ?? "");
-  const elapsed = Number.isFinite(until - started)
-    ? S.chat.goalElapsed(
-        formatGoalDuration(until - started),
-        Number.isFinite(deadline) ? formatGoalDuration(deadline - started) : null,
-      )
-    : null;
+  const ran = Number.isFinite(until - started) ? formatGoalDuration(until - started) : null;
+  const limit = Number.isFinite(deadline - started) ? formatGoalDuration(deadline - started) : null;
   const status =
     goal.status === "active" && persistent?.wrapUp
       ? S.chat.goalWrappingUp
@@ -108,12 +159,12 @@ export function GoalStatusBanner({
         end={
           <>
             {/* A persistent goal's own facts, in the note's detail ink. In a narrow column the
-                figures give way first, then what the rest waits for, which stays on the state's
-                own hint: the objective, the state and the stop are always in view. */}
+                figures give way first, then what the rest waits for: the objective, the state
+                and the buttons are always in view, and the details have the facts in full. */}
             {persistent && (
               <span
                 data-slot="detail"
-                className={`min-w-0 truncate text-fg-subtle ${waiting !== null ? "hidden @2xl:block" : ""}`}
+                className={`hidden shrink-0 text-fg-subtle ${waiting !== null ? "@2xl:block" : "@md:block"}`}
               >
                 {progress}
               </span>
@@ -125,7 +176,7 @@ export function GoalStatusBanner({
                 data-tooltip={waiting}
                 data-tooltip-content="text"
                 data-tooltip-extra={awaited.length > 1}
-                className="hidden min-w-0 max-w-[45%] text-fg-subtle @md:flex @2xl:max-w-[35%]"
+                className="hidden min-w-0 max-w-max flex-1 text-fg-subtle @md:flex"
               >
                 <span className="truncate">{S.chat.goalWaitingFor(awaited[0]!)}</span>
                 {awaited.length > 1 && (
@@ -133,10 +184,32 @@ export function GoalStatusBanner({
                 )}
               </span>
             )}
-            {elapsed !== null && (
+            {ran !== null && (
               <span data-slot="detail" className="hidden shrink-0 text-fg-subtle @2xl:block">
-                {elapsed}
+                {S.chat.goalElapsed(ran, limit)}
               </span>
+            )}
+            {persistent && (
+              <GoalDetails>
+                <KeyValueRow label={S.chat.goalRounds}>{goal.rounds}</KeyValueRow>
+                <KeyValueRow label={S.usage.tokens}>
+                  {budget === null ? used : `${used} / ${budget}`}
+                </KeyValueRow>
+                {ran !== null && (
+                  <KeyValueRow label={S.chat.statElapsed}>
+                    {limit === null ? ran : `${ran} / ${limit}`}
+                  </KeyValueRow>
+                )}
+                {awaited.length > 0 && (
+                  <KeyValueRow label={S.chat.goalWaiting}>
+                    <ul className="space-y-1">
+                      {awaited.map((what, i) => (
+                        <li key={i}>{what}</li>
+                      ))}
+                    </ul>
+                  </KeyValueRow>
+                )}
+              </GoalDetails>
             )}
             <Pill
               tone={STATUS_TONE[goal.status]}

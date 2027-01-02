@@ -9,6 +9,9 @@
  *   request; a reload still says so, until the person writes again.
  * - Given a goal that has ended on a page, or one left before it was sent, the next goal there
  *   starts from the defaults: no budget, not persistent, no time limit.
+ * - Given long names and figures, the line keeps the objective readable at every width, and leaves
+ *   out the figures in a narrow column. A tap on its details opens the rounds, the Tokens, the time
+ *   and all the awaited work.
  */
 import { test, expect } from "@playwright/test";
 import { watchSocket } from "./api-socket.mjs";
@@ -95,6 +98,12 @@ test("a persistent goal rests on its evaluation, survives a reload, and stops at
     await expect(hint).toBeHidden();
   }
 
+  await restored.getByRole("button", { name: "目标详情" }).click();
+  await expect(page.getByRole("group", { name: "目标详情" }).locator("li")).toHaveText([
+    "sleep 120",
+    "sleep 180",
+  ]);
+
   const goal = await (await page.request.get(`${BASE}/api/sessions/${sessionId}/goal`)).json();
   expect(goal.goal).toMatchObject({
     status: "resting",
@@ -140,4 +149,62 @@ test("the next goal on the page takes no setting of the one before it", async ({
   await ta.fill("the next goal");
   await page.getByRole("button", { name: "发送" }).click();
   expect((await sent).body.goal).toEqual({ budget: -1 });
+});
+
+test.describe("on a touch screen", () => {
+  test.use({ hasTouch: true });
+
+  test("the objective stays readable at any width, and a tap opens the facts in full", async ({
+    page,
+  }) => {
+    const socket = await watchSocket(page);
+    const sessionId = await openConversation(page, "narrowgoal");
+    const inMinutes = (n) => new Date(Date.now() + n * 60_000).toISOString();
+    const server = "Serve the features that the evaluation reads on port 8031";
+    const evaluation = "Evaluate candidate A: python evaluate.py --candidate candidates/a.json";
+    socket.answer("GET", `/api/sessions/${sessionId}/goal`, {
+      status: 200,
+      body: {
+        goal: {
+          objective: OBJECTIVE,
+          status: "resting",
+          budget: 500_000,
+          used: 128_400,
+          rounds: 3,
+          persistent: {
+            startedAt: inMinutes(-83),
+            deadline: inMinutes(157),
+            endedAt: null,
+            wrapUp: null,
+            awaiting: [server, evaluation],
+          },
+        },
+      },
+    });
+    await page.reload();
+
+    const line = page.locator(".ui-frame", { hasText: OBJECTIVE }).first();
+    const details = page.getByRole("group", { name: "目标详情" });
+    for (const width of [1280, 800, 600, 360]) {
+      await page.setViewportSize({ width, height: 800 });
+      // Room for some words of it, not for an ellipsis alone.
+      expect((await line.getByText(OBJECTIVE).boundingBox()).width).toBeGreaterThan(80);
+      await expect(line.getByText("第 3 轮 · tokens 128.4k/500k")).toBeVisible({
+        visible: width === 1280,
+      });
+      await expect(line.getByText("已用 1h 23m / 4h 00m")).toBeVisible({ visible: width === 1280 });
+
+      await line.getByRole("button", { name: "目标详情" }).tap();
+      await expect(details).toBeInViewport({ ratio: 1 });
+      await expect(details.locator("dt")).toHaveText(["轮次", "Token", "用时", "等待"]);
+      await expect(details.locator("dd")).toHaveText([
+        "3",
+        "128.4k / 500k",
+        "1h 23m / 4h 00m",
+        `${evaluation}${server}`,
+      ]);
+      await page.getByPlaceholder(/输入消息/).tap();
+      await expect(details).toBeHidden();
+    }
+  });
 });

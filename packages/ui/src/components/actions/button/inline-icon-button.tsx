@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 
 /** The compact look for an inline action: a quiet glyph that fills in on hover. */
 const LOOK =
@@ -21,6 +21,7 @@ export function InlineIconButton({
 }: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "aria-label"> & {
   label: string;
   size?: keyof typeof SIZE;
+  ref?: Ref<HTMLButtonElement>;
 }) {
   return (
     <button

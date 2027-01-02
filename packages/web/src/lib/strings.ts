@@ -5886,6 +5886,10 @@ export const zh = {
     goalElapsed: (elapsed: string, limit: string | null): string =>
       limit ? `已用 ${elapsed} / ${limit}` : `已用 ${elapsed}`,
     goalStop: "停止目标",
+    /** The button that opens the goal line's details, and the labels in them that are the goal's own. */
+    goalDetails: "目标详情",
+    goalRounds: "轮次",
+    goalWaiting: "等待",
     /**
      * The conversation's menu for a web link: a secondary click on it, or Shift+F10 / the Menu
      * key while it has focus. Rows other modules contribute (`ChatModule.linkActions`) come

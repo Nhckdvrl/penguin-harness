@@ -162,7 +162,7 @@ Persistent goals need version `2027.01.01.1` or later of the goal plugin's hook 
 
 When all that is left is to wait for background work, the model sets the goal file's `status` to `resting` and ends its turn. The goal rests if a command of the Session is still running, or a subagent whose round reports its end. A command that merely outlived its foreground window counts too: it would normally end in silence, but while a persistent goal is live it [reports](/tools#background-completion-reports) like any other. So does a subagent that an earlier goal left at work. If there is neither, the rest is refused and the next round says why. If there is such work and the model did not ask to rest, the next round lists it, and after three rounds in a row without a tool call the goal rests by itself.
 
-While the goal rests, the goal line above the composer reads **resting**, names the work it is waiting for, and shows the time used against the limit. A page reload shows the same.
+While the goal rests, the goal line above the composer reads **resting**, names the work it is waiting for, and shows the time used against the limit. A page reload shows the same. In a narrow column the line leaves some of this out. **Goal details**, the ⓘ on the line, opens the rounds, the Tokens, the time and all the work it is waiting for.
 
 Four things wake a resting goal:
 
